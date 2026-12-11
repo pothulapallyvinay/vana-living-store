@@ -3,18 +3,23 @@
 // variables, NEVER here.
 
 export const site = {
-  name: 'Vana Living',
-  tagline: 'Artisan Woodcraft & Architectural Lighting',
-  domain: 'vanaliving.in',
+  name: 'Matra Haus',
+  studioName: 'Matra Haus Studio',
+  tagline: 'Crafted Details. Elevated Spaces.',
+  domain: 'matrahaus.com',
   url: 'http://localhost:4321',
   mediaBase: '/media',
-  whatsapp: '919876543210',
-  supportEmail: 'concierge@vanaliving.in',
+  phone: '9189306600',
+  phoneDisplay: '+91 9189306600',
+  whatsapp: '919189306600',
+  supportEmail: 'studio.matrahaus@gmail.com',
+  address: 'Lakshmi Chak, Near D.A.V School , New Jhain chak, Patna, Bihar',
+  addressShort: 'Lakshmi Chak, Near D.A.V School, Patna, Bihar',
   gstin: '29ABCDE1234F1Z5',
-  instagram: 'https://instagram.com/vanaliving',
-  facebook: 'https://facebook.com/vanaliving',
-  youtube: 'https://youtube.com/@vanaliving',
-  pinterest: 'https://pinterest.com/vanaliving',
+  instagram: 'https://instagram.com/matrahaus',
+  facebook: 'https://facebook.com/matrahaus',
+  youtube: 'https://youtube.com/@matrahaus',
+  pinterest: 'https://pinterest.com/matrahaus',
 };
 
 export const shipping = {
@@ -63,15 +68,13 @@ export const nav = {
 
 export const trustStrip = [
   { icon: '🪵', text: 'Handcrafted in India' },
-  { icon: '📦', text: 'Damage-free packaging' },
-  { icon: '🚚', text: `Ships in ${shipping.estimatedDispatchDays} days` },
-  { icon: '🔒', text: 'Secure payments by Razorpay' },
-  { icon: '↩️', text: 'Easy returns' },
+  { icon: '✨', text: 'Quality you can trust' },
+  { icon: '💬', text: 'Dedicated customer care' },
 ];
 
 export const seo = {
-  defaultTitle: 'Vana Living | Handcrafted 3D Wooden Wall Art, Lamps & Clocks',
+  defaultTitle: 'Matra Haus — Handcrafted 3D Wooden Wall Art, Lamps & Clocks',
   defaultDescription:
-    'Shop premium handcrafted 3D multi-layered wooden wall art, designer lamps and artisan clocks. Made in India. Free shipping above ₹999.',
-  twitterHandle: '@vanaliving',
+    'Matra Haus Studio — Shop premium handcrafted 3D multi-layered wooden wall art, custom designs, acrylic LED decor, and wall art clocks. Made in India. Free shipping above ₹999.',
+  twitterHandle: '@matrahaus',
 };

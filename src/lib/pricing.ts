@@ -73,10 +73,7 @@ export async function priceCart(
       continue;
     }
 
-    if (variant.price_paise == null) {
-      errors.push(`${variant.product_name} is not available for online purchase (price on request)`);
-      continue;
-    }
+    const effectivePrice = variant.price_paise ?? 0;
 
     if (variant.stock < input.qty) {
       errors.push(`Only ${variant.stock} units of "${variant.product_name}" in stock`);
@@ -89,7 +86,7 @@ export async function priceCart(
       if (img.startsWith('/products/')) img = '/media' + img;
     }
 
-    const line_total = variant.price_paise * input.qty;
+    const line_total = effectivePrice * input.qty;
     lines.push({
       variant_id: variant.id,
       product_id: variant.product_id,
@@ -97,8 +94,8 @@ export async function priceCart(
       variant_label: variant.label,
       image_path: img,
       image: img,
-      unit_price_paise: variant.price_paise,
-      price_paise: variant.price_paise,
+      unit_price_paise: effectivePrice,
+      price_paise: effectivePrice,
       qty: input.qty,
       line_total_paise: line_total,
       line_subtotal_paise: line_total,

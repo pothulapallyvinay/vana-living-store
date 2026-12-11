@@ -2,7 +2,6 @@
 // Live product search suggestions
 import type { APIRoute } from 'astro';
 import { getDB, all } from '../../lib/db';
-import { formatPrice } from '../../lib/format';
 
 export const GET: APIRoute = async ({ url, locals }) => {
   const query = url.searchParams.get('q')?.trim().toLowerCase() || '';
@@ -17,8 +16,8 @@ export const GET: APIRoute = async ({ url, locals }) => {
   if (!env?.DB) {
     // Return sample matches if DB is not bound
     return new Response(JSON.stringify([
-      { name: '3D Layered Wooden Circular Mandala Wall Art', slug: '3d-layered-wooden-circular-mandala-wall-art-with-backlit-led-glow', price: 'Price on request', image: '/media/products/P01/1.svg' },
-      { name: 'MATRA HAUS Modern Curved Slat Lamp', slug: 'matra-haus-modern-wooden-curved-slat-pendant-lamp', price: 'Price on request', image: '/media/products/P17/39.svg' }
+      { name: '3D Layered Wooden Circular Mandala Wall Art', slug: '3d-layered-wooden-circular-mandala-wall-art-with-backlit-led-glow', subtitle: 'Handcrafted Collection', image: '/media/products/P01/1.svg' },
+      { name: 'MATRA HAUS Modern Curved Slat Lamp', slug: 'matra-haus-modern-wooden-curved-slat-pendant-lamp', subtitle: 'MATRA HAUS Studio', image: '/media/products/P17/39.svg' }
     ]), {
       headers: { 'Content-Type': 'application/json' },
     });
@@ -29,12 +28,11 @@ export const GET: APIRoute = async ({ url, locals }) => {
     id: string;
     slug: string;
     name: string;
-    price_paise: number | null;
     stock: number | null;
     image_path: string | null;
   }>(
     db,
-    `SELECT p.id, p.slug, p.name, v.price_paise, v.stock, m.path as image_path
+    `SELECT p.id, p.slug, p.name, v.stock, m.path as image_path
      FROM products p
      LEFT JOIN product_variants v ON v.product_id = p.id AND v.is_default = 1
      LEFT JOIN product_media m ON m.product_id = p.id AND m.is_primary = 1
@@ -54,7 +52,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
       id: r.id,
       slug: r.slug,
       name: r.name,
-      price: r.price_paise ? formatPrice(r.price_paise) : 'Price on request',
+      subtitle: currentStock > 0 ? 'In Stock · Handcrafted' : 'Custom Craft on Request',
       image: p,
       stock: currentStock,
       in_stock: currentStock > 0,

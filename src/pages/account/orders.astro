@@ -3,7 +3,6 @@
 import Base from '../../layouts/Base.astro';
 import { site } from '../../config/site';
 import { getDB, all } from '../../lib/db';
-import { formatPrice } from '../../lib/format';
 
 const user = (Astro.locals as any).user;
 if (!user) return Astro.redirect('/login?redirect=/account/orders');
@@ -62,8 +61,8 @@ if (env?.DB) {
                 </div>
                 <div class="order-box-body">
                   <div class="order-price-info">
-                    <span>Total Amount: <strong>{formatPrice(o.total_paise)}</strong></span>
-                    <span class="payment-method-tag">Method: {o.payment_method === 'online' ? 'Razorpay' : 'COD'}</span>
+                    <span>Studio Quote: <strong>On Request</strong></span>
+                    <span class="payment-method-tag">Status: {o.status}</span>
                   </div>
                   {o.tracking_number && (
                     <div class="tracking-snippet">
@@ -88,28 +87,28 @@ if (env?.DB) {
 <style>
   .account-container { padding-top: 3rem; padding-bottom: 6rem; }
   .account-layout { display: grid; grid-template-columns: 260px 1fr; gap: 3rem; align-items: start; }
-  .account-sidebar { background: #FFFFFF; border: 1px solid var(--border, rgba(43,27,20,0.1)); border-radius: var(--radius, 10px); overflow: hidden; position: sticky; top: 5.5rem; }
-  .user-avatar-card { padding: 1.75rem 1.5rem; background: #FAF5EE; border-bottom: 1px solid rgba(43,27,20,0.08); display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .avatar-circle { width: 60px; height: 60px; border-radius: 50%; background: var(--primary, #4A2C1D); color: #E2B273; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 700; margin-bottom: 0.75rem; }
-  .user-display-name { font-size: 1.05rem; color: var(--primary, #4A2C1D); }
+  .account-sidebar { background: #FFFFFF; border: 1px solid var(--border, rgba(48,39,34,0.1)); border-radius: var(--radius, 10px); overflow: hidden; position: sticky; top: 5.5rem; }
+  .user-avatar-card { padding: 1.75rem 1.5rem; background: #FAF5EE; border-bottom: 1px solid rgba(48,39,34,0.08); display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .avatar-circle { width: 60px; height: 60px; border-radius: 50%; background: var(--primary, #54252E); color: #E2B273; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .user-display-name { font-size: 1.05rem; color: var(--primary, #54252E); }
   .user-email-text { font-size: 0.75rem; color: var(--ink-2, #6B5A50); }
   .account-nav-list { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.25rem; }
-  .account-nav-link { display: flex; align-items: center; gap: 0.65rem; padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.875rem; font-weight: 500; color: var(--ink, #2B1B14); text-decoration: none; }
-  .account-nav-link.is-active { background: var(--primary, #4A2C1D); color: #FFFFFF; font-weight: 600; }
+  .account-nav-link { display: flex; align-items: center; gap: 0.65rem; padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.875rem; font-weight: 500; color: var(--ink, #302722); text-decoration: none; }
+  .account-nav-link.is-active { background: var(--primary, #54252E); color: #FFFFFF; font-weight: 600; }
   .text-danger { color: #A8442A !important; }
-  .account-heading { font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif); font-size: 2.3rem; font-weight: 700; color: var(--primary, #4A2C1D); margin: 0 0 0.4rem; }
+  .account-heading { font-family: var(--font-head, 'DM Serif Display', Georgia, serif); font-size: 2.3rem; font-weight: 700; color: var(--primary, #54252E); margin: 0 0 0.4rem; }
   .account-sub { font-size: 0.95rem; color: var(--ink-2, #6B5A50); margin: 0 0 2rem; }
   .orders-list { display: flex; flex-direction: column; gap: 1.25rem; }
-  .order-box-card { background: #FFFFFF; border: 1px solid var(--border, rgba(43,27,20,0.1)); border-radius: var(--radius, 10px); padding: 1.5rem; }
-  .order-box-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(43,27,20,0.06); padding-bottom: 1rem; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
-  .order-ref { display: block; font-size: 1.1rem; font-weight: 700; color: var(--primary, #4A2C1D); }
+  .order-box-card { background: #FFFFFF; border: 1px solid var(--border, rgba(48,39,34,0.1)); border-radius: var(--radius, 10px); padding: 1.5rem; }
+  .order-box-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(48,39,34,0.06); padding-bottom: 1rem; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+  .order-ref { display: block; font-size: 1.1rem; font-weight: 700; color: var(--primary, #54252E); }
   .order-date { font-size: 0.8125rem; color: var(--ink-2, #6B5A50); }
   .order-box-actions { display: flex; align-items: center; gap: 1rem; }
-  .btn-track-order { font-size: 0.84rem; font-weight: 600; color: var(--accent, #B9803A); text-decoration: none; }
+  .btn-track-order { font-size: 0.84rem; font-weight: 600; color: var(--accent, #B58B61); text-decoration: none; }
   .order-price-info { display: flex; justify-content: space-between; font-size: 0.9rem; }
   .payment-method-tag { font-size: 0.8125rem; color: var(--ink-2, #6B5A50); }
-  .tracking-snippet { margin-top: 0.75rem; background: #FAF5EE; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.8125rem; color: var(--primary, #4A2C1D); }
-  .empty-state { text-align: center; background: #FFFFFF; padding: 4rem 2rem; border-radius: 10px; border: 1px dashed rgba(43,27,20,0.2); }
-  .btn-browse { display: inline-block; background: var(--primary, #4A2C1D); color: #FFFFFF; padding: 0.75rem 1.75rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 1rem; }
+  .tracking-snippet { margin-top: 0.75rem; background: #FAF5EE; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.8125rem; color: var(--primary, #54252E); }
+  .empty-state { text-align: center; background: #FFFFFF; padding: 4rem 2rem; border-radius: 10px; border: 1px dashed rgba(48,39,34,0.2); }
+  .btn-browse { display: inline-block; background: var(--primary, #54252E); color: #FFFFFF; padding: 0.75rem 1.75rem; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 1rem; }
   @media (max-width: 900px) { .account-layout { grid-template-columns: 1fr; } }
 </style>

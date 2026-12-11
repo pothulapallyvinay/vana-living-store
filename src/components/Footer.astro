@@ -41,12 +41,33 @@ const currentYear = new Date().getFullYear();
       <!-- Col 1: Brand Info -->
       <div class="footer-col brand-col">
         <div class="footer-logo">
-          <span class="logo-mark">⚜</span>
-          <span class="logo-title">{site.name}</span>
+          <img src="/images/logo.png" alt={`${site.name} Logo`} class="footer-logo-img" width="42" height="42" style="border-radius:50%;object-fit:cover;" />
+          <div class="footer-logo-text">
+            <span class="logo-title">{site.name}</span>
+            <span class="logo-subtitle">STUDIO</span>
+          </div>
         </div>
         <p class="brand-bio">
-          Handcrafting exquisite multi-layered 3D wooden wall sculptures, architectural pendant lighting, and laser-carved clocks in solid birch and walnut. Proudly made in India.
+          Crafted Details. Elevated Spaces. Premium home décor, custom designs, 3D multi-layered wooden wall art, acrylic LED décor, and artisan wall clocks.
         </p>
+        <div class="footer-contact-info">
+          <div class="contact-line">
+            <span class="contact-line-icon">📍</span>
+            <span>{site.address}</span>
+          </div>
+          <div class="contact-line">
+            <span class="contact-line-icon">📞</span>
+            <a href={`tel:${site.phone}`} class="contact-line-link">{site.phoneDisplay}</a>
+          </div>
+          <div class="contact-line">
+            <span class="contact-line-icon">✉️</span>
+            <a href={`mailto:${site.supportEmail}`} class="contact-line-link">{site.supportEmail}</a>
+          </div>
+          <div class="contact-line">
+            <span class="contact-line-icon">🌐</span>
+            <a href={`https://${site.domain}`} target="_blank" rel="noopener noreferrer" class="contact-line-link">www.{site.domain}</a>
+          </div>
+        </div>
         <div class="social-links">
           {site.instagram && (
             <a href={site.instagram} target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Instagram">
@@ -69,7 +90,7 @@ const currentYear = new Date().getFullYear();
         <h4 class="footer-heading">Collections</h4>
         <ul class="footer-links">
           <li><a href="/collections/mandala-wall-art">Mandala Wall Art</a></li>
-          <li><a href="/collections/nature-wildlife">Nature & Wildlife</a></li>
+          <li><a href="/custom-designs">Custom Designs</a></li>
           <li><a href="/collections/spiritual-devotional">Spiritual & Devotional</a></li>
           <li><a href="/collections/pendant-lamps">Pendant Lamps</a></li>
           <li><a href="/collections/table-floor-lamps">Table & Floor Lamps</a></li>
@@ -110,11 +131,6 @@ const currentYear = new Date().getFullYear();
     <div class="footer-bottom-container">
       <div class="footer-copy">
         <p>&copy; {currentYear} {site.name}. All rights reserved. Handcrafted in India.</p>
-        {site.gstin && site.gstin !== '[GSTIN]' ? (
-          <p class="gstin-tag">GSTIN: {site.gstin}</p>
-        ) : (
-          <p class="gstin-tag">GST Registered Enterprise (India)</p>
-        )}
       </div>
 
       <!-- Payment Assurance Badges -->
@@ -136,14 +152,14 @@ const currentYear = new Date().getFullYear();
 
 <style>
   .site-footer {
-    background: #231610;
-    color: #E8DCCF;
-    border-top: 1px solid rgba(185, 128, 58, 0.2);
+    background: #54252E;
+    color: #F5F0E8;
+    border-top: 1px solid rgba(181, 139, 97, 0.25);
   }
 
   .footer-newsletter {
-    background: linear-gradient(135deg, #3A2013 0%, #2A170E 100%);
-    border-bottom: 1px solid rgba(185, 128, 58, 0.15);
+    background: linear-gradient(135deg, #421D24 0%, #54252E 100%);
+    border-bottom: 1px solid rgba(181, 139, 97, 0.2);
     padding: 3.5rem 1.5rem;
   }
 
@@ -160,22 +176,22 @@ const currentYear = new Date().getFullYear();
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.12em;
-    color: #E2B273;
+    color: #B58B61;
     display: inline-block;
     margin-bottom: 0.5rem;
   }
 
   .newsletter-title {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 2rem;
     font-weight: 600;
-    color: #FFFFFF;
+    color: #F5F0E8;
     margin: 0 0 0.75rem 0;
     line-height: 1.2;
   }
 
   .newsletter-desc {
-    color: rgba(232, 220, 207, 0.8);
+    color: rgba(245, 240, 232, 0.85);
     font-size: 0.9375rem;
     margin: 0;
     line-height: 1.5;
@@ -183,16 +199,16 @@ const currentYear = new Date().getFullYear();
 
   .input-group {
     display: flex;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(185, 128, 58, 0.4);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(181, 139, 97, 0.5);
     border-radius: 6px;
     overflow: hidden;
     transition: border-color 0.2s;
   }
 
   .input-group:focus-within {
-    border-color: #E2B273;
-    box-shadow: 0 0 0 3px rgba(185, 128, 58, 0.2);
+    border-color: #B58B61;
+    box-shadow: 0 0 0 3px rgba(181, 139, 97, 0.25);
   }
 
   .newsletter-input {
@@ -206,11 +222,11 @@ const currentYear = new Date().getFullYear();
   }
 
   .newsletter-input::placeholder {
-    color: rgba(232, 220, 207, 0.6);
+    color: rgba(245, 240, 232, 0.6);
   }
 
   .newsletter-btn {
-    background: var(--accent, #B9803A);
+    background: var(--accent, #B58B61);
     color: #FFFFFF;
     border: none;
     padding: 0 1.5rem;
@@ -224,13 +240,13 @@ const currentYear = new Date().getFullYear();
   }
 
   .newsletter-btn:hover {
-    background: #C99049;
+    background: #C49B71;
   }
 
   .privacy-note {
     display: block;
     font-size: 0.75rem;
-    color: rgba(232, 220, 207, 0.5);
+    color: rgba(245, 240, 232, 0.55);
     margin-top: 0.5rem;
   }
 
@@ -255,28 +271,75 @@ const currentYear = new Date().getFullYear();
   .footer-logo {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
     margin-bottom: 1rem;
   }
 
-  .footer-logo .logo-mark {
-    font-size: 1.5rem;
-    color: var(--accent, #B9803A);
+  .footer-logo-img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .footer-logo-text {
+    display: flex;
+    flex-direction: column;
   }
 
   .footer-logo .logo-title {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 1.5rem;
     font-weight: 700;
-    color: #FFFFFF;
+    color: #F5F0E8;
+    line-height: 1.1;
+  }
+
+  .footer-logo .logo-subtitle {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: #B58B61;
   }
 
   .brand-bio {
     font-size: 0.875rem;
     line-height: 1.6;
-    color: rgba(232, 220, 207, 0.75);
+    color: rgba(245, 240, 232, 0.8);
+    margin-bottom: 1.25rem;
+    max-width: 380px;
+  }
+
+  .footer-contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
     margin-bottom: 1.5rem;
-    max-width: 340px;
+    font-size: 0.84rem;
+    color: rgba(245, 240, 232, 0.85);
+  }
+
+  .contact-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    line-height: 1.45;
+  }
+
+  .contact-line-icon {
+    flex-shrink: 0;
+    font-size: 0.95rem;
+  }
+
+  .contact-line-link {
+    color: #F5F0E8;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .contact-line-link:hover {
+    color: #B58B61;
   }
 
   .social-links {
@@ -291,17 +354,17 @@ const currentYear = new Date().getFullYear();
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.06);
-    color: #E8DCCF;
+    background: rgba(255, 255, 255, 0.08);
+    color: #F5F0E8;
     text-decoration: none;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     transition: all 0.2s ease;
   }
 
   .social-icon:hover {
-    background: var(--accent, #B9803A);
+    background: var(--accent, #B58B61);
     color: #FFFFFF;
-    border-color: var(--accent, #B9803A);
+    border-color: var(--accent, #B58B61);
     transform: translateY(-2px);
   }
 
@@ -311,10 +374,10 @@ const currentYear = new Date().getFullYear();
   }
 
   .footer-heading {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 1.25rem;
     font-weight: 600;
-    color: #FFFFFF;
+    color: #F5F0E8;
     margin: 0 0 1.25rem 0;
     letter-spacing: 0.02em;
   }
@@ -329,20 +392,20 @@ const currentYear = new Date().getFullYear();
   }
 
   .footer-links a {
-    color: rgba(232, 220, 207, 0.75);
+    color: rgba(245, 240, 232, 0.75);
     text-decoration: none;
     font-size: 0.875rem;
     transition: color 0.2s ease;
   }
 
   .footer-links a:hover {
-    color: #E2B273;
+    color: #B58B61;
   }
 
   /* Bottom Strip */
   .footer-bottom {
-    background: #190F0B;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #421D24;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding: 1.5rem 1.5rem 2rem;
   }
 
@@ -358,7 +421,7 @@ const currentYear = new Date().getFullYear();
 
   .footer-copy {
     font-size: 0.8125rem;
-    color: rgba(232, 220, 207, 0.6);
+    color: rgba(245, 240, 232, 0.65);
   }
 
   .footer-copy p {
@@ -367,7 +430,7 @@ const currentYear = new Date().getFullYear();
 
   .gstin-tag {
     font-size: 0.75rem;
-    color: rgba(232, 220, 207, 0.4);
+    color: rgba(245, 240, 232, 0.5);
   }
 
   .payment-badges {
@@ -379,7 +442,7 @@ const currentYear = new Date().getFullYear();
 
   .payment-title {
     font-size: 0.75rem;
-    color: rgba(232, 220, 207, 0.7);
+    color: rgba(245, 240, 232, 0.7);
     font-weight: 500;
   }
 

@@ -225,6 +225,7 @@ if (products.length === 0 && totalCount === 0) {
 }
 
 const totalPages = Math.ceil(totalCount / pageSize);
+const activeFilterCount = (currentSpace ? 1 : 0) + (currentBadge ? 1 : 0);
 
 // Helper to preserve parameters
 function buildUrl(newParams: Record<string, string | number | null>) {
@@ -277,99 +278,87 @@ products = (products || []).map((p: any) => {
   </div>
 
   <div class="site-container collection-layout-wrapper">
-    <!-- Filter Sidebar (sticky 260px) -->
-    <aside class="filter-sidebar" id="filter-sidebar" aria-label="Product Filters">
-      <div class="filter-sidebar__header">
-        <h3 class="filter-title">Filters</h3>
-        {(currentSpace || currentBadge || minPrice || maxPrice) && (
-          <a href={`/collections/${slug || 'all'}`} class="filter-clear-all">Reset All</a>
-        )}
-      </div>
-
-      <!-- Categories & Sub-collections -->
-      <div class="filter-group">
-        <h4 class="filter-group-title">Category</h4>
-        <ul class="filter-links-list">
-          <li class={slug === 'all' ? 'is-active' : ''}>
-            <a href={`/collections/all${buildUrl({ page: 1 })}`}>All Collections</a>
-          </li>
-          <li class={slug === 'wall-art' ? 'is-active' : ''}>
-            <a href={`/collections/wall-art${buildUrl({ page: 1 })}`}>Wall Art & Mandalas</a>
-          </li>
-          <li class={slug === 'lighting' ? 'is-active' : ''}>
-            <a href={`/collections/lighting${buildUrl({ page: 1 })}`}>Designer Lighting</a>
-          </li>
-          <li class={slug === 'clocks' ? 'is-active' : ''}>
-            <a href={`/collections/clocks${buildUrl({ page: 1 })}`}>Clocks</a>
-          </li>
-          <li class={slug === 'matra-haus' ? 'is-active' : ''}>
-            <a href={`/collections/matra-haus${buildUrl({ page: 1 })}`}>MATRA HAUS Studio</a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Shop by Space Tags -->
-      <div class="filter-group">
-        <h4 class="filter-group-title">Shop by Space</h4>
-        <div class="space-pills-filter">
-          {nav.spaces.map(sp => (
-            <a
-              href={buildUrl({ space: currentSpace === sp.slug ? null : sp.slug, page: 1 })}
-              class={`filter-pill ${currentSpace === sp.slug ? 'is-active' : ''}`}
-            >
-              {sp.label}
-            </a>
-          ))}
+    <!-- Filter Sidebar (sticky 260px on desktop, minimized by default on mobile/tablet) -->
+    <aside class="filter-sidebar is-collapsed" id="filter-sidebar" aria-label="Product Filters">
+      <div class="filter-sidebar__header" id="filter-sidebar-header">
+        <div class="filter-header-left">
+          <h3 class="filter-title">Filters</h3>
+          {activeFilterCount > 0 && (
+            <span class="filter-active-badge">{activeFilterCount}</span>
+          )}
+        </div>
+        <div class="filter-header-actions">
+          {(currentSpace || currentBadge) && (
+            <a href={`/collections/${slug || 'all'}`} class="filter-clear-all">Reset All</a>
+          )}
+          <button
+            type="button"
+            class="filter-toggle-btn"
+            id="filter-toggle-btn"
+            aria-expanded="false"
+            aria-controls="filter-groups-body"
+          >
+            <span class="filter-toggle-label">Show Filters</span>
+            <svg class="filter-toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
         </div>
       </div>
 
-      <!-- Badges -->
-      <div class="filter-group">
-        <h4 class="filter-group-title">Curated Tags</h4>
-        <div class="space-pills-filter">
-          <a href={buildUrl({ badge: currentBadge === 'HOT' ? null : 'HOT', page: 1 })} class={`filter-pill ${currentBadge === 'HOT' ? 'is-active' : ''}`}>
-            HOT
-          </a>
-          <a href={buildUrl({ badge: currentBadge === 'NEW' ? null : 'NEW', page: 1 })} class={`filter-pill ${currentBadge === 'NEW' ? 'is-active' : ''}`}>
-            NEW
-          </a>
-          <a href={buildUrl({ badge: currentBadge === 'SALE' ? null : 'SALE', page: 1 })} class={`filter-pill ${currentBadge === 'SALE' ? 'is-active' : ''}`}>
-            SALE
-          </a>
+      <div class="filter-groups-body" id="filter-groups-body">
+        <!-- Categories & Sub-collections -->
+        <div class="filter-group">
+          <h4 class="filter-group-title">Category</h4>
+          <ul class="filter-links-list">
+            <li class={slug === 'all' ? 'is-active' : ''}>
+              <a href={`/collections/all${buildUrl({ page: 1 })}`}>All Collections</a>
+            </li>
+            <li class={slug === 'wall-art' ? 'is-active' : ''}>
+              <a href={`/collections/wall-art${buildUrl({ page: 1 })}`}>Wall Art & Mandalas</a>
+            </li>
+            <li class={slug === 'lighting' ? 'is-active' : ''}>
+              <a href={`/collections/lighting${buildUrl({ page: 1 })}`}>Designer Lighting</a>
+            </li>
+            <li class={slug === 'clocks' ? 'is-active' : ''}>
+              <a href={`/collections/clocks${buildUrl({ page: 1 })}`}>Clocks</a>
+            </li>
+            <li class={slug === 'matra-haus' ? 'is-active' : ''}>
+              <a href={`/collections/matra-haus${buildUrl({ page: 1 })}`}>MATRA HAUS Studio</a>
+            </li>
+          </ul>
         </div>
-      </div>
 
-      <!-- Price Range Slider & Inputs -->
-      <div class="filter-group">
-        <h4 class="filter-group-title">Price Range (₹)</h4>
-        <form method="GET" class="price-filter-form">
-          {currentSpace && <input type="hidden" name="space" value={currentSpace} />}
-          {currentBadge && <input type="hidden" name="badge" value={currentBadge} />}
-          {currentSort && <input type="hidden" name="sort" value={currentSort} />}
-
-          <div class="price-inputs-row">
-            <input
-              type="number"
-              name="min"
-              placeholder="Min"
-              value={minPrice}
-              class="price-range-input"
-              min="0"
-              step="500"
-            />
-            <span class="price-dash">–</span>
-            <input
-              type="number"
-              name="max"
-              placeholder="Max"
-              value={maxPrice}
-              class="price-range-input"
-              min="0"
-              step="500"
-            />
-            <button type="submit" class="price-apply-btn">Go</button>
+        <!-- Shop by Space Tags -->
+        <div class="filter-group">
+          <h4 class="filter-group-title">Shop by Space</h4>
+          <div class="space-pills-filter">
+            {nav.spaces.map(sp => (
+              <a
+                href={buildUrl({ space: currentSpace === sp.slug ? null : sp.slug, page: 1 })}
+                class={`filter-pill ${currentSpace === sp.slug ? 'is-active' : ''}`}
+              >
+                {sp.label}
+              </a>
+            ))}
           </div>
-        </form>
+        </div>
+
+        <!-- Badges -->
+        <div class="filter-group" style="margin-bottom: 0;">
+          <h4 class="filter-group-title">Curated Tags</h4>
+          <div class="space-pills-filter">
+            <a href={buildUrl({ badge: currentBadge === 'HOT' ? null : 'HOT', page: 1 })} class={`filter-pill ${currentBadge === 'HOT' ? 'is-active' : ''}`}>
+              HOT
+            </a>
+            <a href={buildUrl({ badge: currentBadge === 'NEW' ? null : 'NEW', page: 1 })} class={`filter-pill ${currentBadge === 'NEW' ? 'is-active' : ''}`}>
+              NEW
+            </a>
+            <a href={buildUrl({ badge: currentBadge === 'SALE' ? null : 'SALE', page: 1 })} class={`filter-pill ${currentBadge === 'SALE' ? 'is-active' : ''}`}>
+              SALE
+            </a>
+          </div>
+        </div>
       </div>
     </aside>
 
@@ -398,8 +387,6 @@ products = (products || []).map((p: any) => {
               <option value={buildUrl({ sort: 'featured', page: 1 })} selected={currentSort === 'featured'}>Featured Editions</option>
               <option value={buildUrl({ sort: 'newest', page: 1 })} selected={currentSort === 'newest'}>Newest Additions</option>
               <option value={buildUrl({ sort: 'bestseller', page: 1 })} selected={currentSort === 'bestseller'}>Best Selling</option>
-              <option value={buildUrl({ sort: 'price_asc', page: 1 })} selected={currentSort === 'price_asc'}>Price: Low to High</option>
-              <option value={buildUrl({ sort: 'price_desc', page: 1 })} selected={currentSort === 'price_desc'}>Price: High to Low</option>
             </select>
           </div>
         </div>
@@ -440,7 +427,7 @@ products = (products || []).map((p: any) => {
 <style>
   .collection-header {
     background: linear-gradient(135deg, #FBF7F1 0%, #F5ECDF 100%);
-    border-bottom: 1px solid var(--border, rgba(43,27,20,0.1));
+    border-bottom: 1px solid var(--border, rgba(48,39,34,0.1));
     padding: 3rem 0 2.5rem;
   }
 
@@ -457,6 +444,7 @@ products = (products || []).map((p: any) => {
     display: flex;
     gap: 0.5rem;
     align-items: center;
+    flex-wrap: wrap;
   }
 
   .breadcrumbs a {
@@ -465,14 +453,14 @@ products = (products || []).map((p: any) => {
   }
 
   .breadcrumbs a:hover {
-    color: var(--accent, #B9803A);
+    color: var(--accent, #B58B61);
   }
 
   .collection-title {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 2.75rem;
     font-weight: 700;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin: 0 0 0.5rem 0;
     line-height: 1.15;
   }
@@ -499,7 +487,7 @@ products = (products || []).map((p: any) => {
     position: sticky;
     top: 5.5rem;
     background: #FFFFFF;
-    border: 1px solid var(--border, rgba(43,27,20,0.1));
+    border: 1px solid var(--border, rgba(48,39,34,0.1));
     border-radius: var(--radius, 10px);
     padding: 1.5rem;
   }
@@ -507,17 +495,71 @@ products = (products || []).map((p: any) => {
   .filter-sidebar__header {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
+    gap: 0.75rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(43,27,20,0.08);
+    border-bottom: 1px solid rgba(48,39,34,0.08);
     margin-bottom: 1.25rem;
   }
 
+  .filter-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .filter-active-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 0.4rem;
+    border-radius: 9999px;
+    background: var(--primary, #54252E);
+    color: #FFFFFF;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .filter-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .filter-toggle-btn {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--bg, #F5F0E8);
+    border: 1px solid rgba(48, 39, 34, 0.16);
+    color: var(--primary, #54252E);
+    padding: 0.4rem 0.85rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-toggle-btn:hover {
+    border-color: var(--primary, #54252E);
+  }
+
+  .filter-toggle-chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .filter-sidebar:not(.is-collapsed) .filter-toggle-chevron {
+    transform: rotate(180deg);
+  }
+
   .filter-title {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 1.35rem;
     margin: 0;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
   }
 
   .filter-clear-all {
@@ -536,7 +578,7 @@ products = (products || []).map((p: any) => {
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin: 0 0 0.75rem 0;
   }
 
@@ -557,12 +599,12 @@ products = (products || []).map((p: any) => {
   }
 
   .filter-links-list li.is-active a {
-    color: var(--accent, #B9803A);
+    color: var(--accent, #B58B61);
     font-weight: 600;
   }
 
   .filter-links-list li a:hover {
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
   }
 
   .space-pills-filter {
@@ -576,20 +618,20 @@ products = (products || []).map((p: any) => {
     padding: 0.35rem 0.65rem;
     border-radius: 9999px;
     background: var(--bg, #FBF7F1);
-    border: 1px solid var(--border, rgba(43,27,20,0.12));
-    color: var(--ink, #2B1B14);
+    border: 1px solid var(--border, rgba(48,39,34,0.12));
+    color: var(--ink, #302722);
     text-decoration: none;
     transition: all 0.2s ease;
   }
 
   .filter-pill:hover {
-    border-color: var(--primary, #4A2C1D);
+    border-color: var(--primary, #54252E);
   }
 
   .filter-pill.is-active {
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
-    border-color: var(--primary, #4A2C1D);
+    border-color: var(--primary, #54252E);
   }
 
   .price-inputs-row {
@@ -601,7 +643,7 @@ products = (products || []).map((p: any) => {
   .price-range-input {
     width: 65px;
     padding: 0.45rem 0.5rem;
-    border: 1px solid var(--border, rgba(43,27,20,0.15));
+    border: 1px solid var(--border, rgba(48,39,34,0.15));
     border-radius: 6px;
     font-size: 0.8125rem;
     outline: none;
@@ -612,7 +654,7 @@ products = (products || []).map((p: any) => {
   }
 
   .price-apply-btn {
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     border: none;
     padding: 0.45rem 0.65rem;
@@ -629,7 +671,7 @@ products = (products || []).map((p: any) => {
     align-items: center;
     padding-bottom: 1.5rem;
     margin-bottom: 1.75rem;
-    border-bottom: 1px solid rgba(43,27,20,0.08);
+    border-bottom: 1px solid rgba(48,39,34,0.08);
   }
 
   .results-count {
@@ -646,7 +688,7 @@ products = (products || []).map((p: any) => {
   .grid-toggles {
     display: flex;
     background: #FFFFFF;
-    border: 1px solid var(--border, rgba(43,27,20,0.12));
+    border: 1px solid var(--border, rgba(48,39,34,0.12));
     border-radius: 6px;
     overflow: hidden;
   }
@@ -663,17 +705,17 @@ products = (products || []).map((p: any) => {
   }
 
   .grid-toggle-btn.is-active {
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
   }
 
   .sort-select {
     background: #FFFFFF;
-    border: 1px solid var(--border, rgba(43,27,20,0.15));
+    border: 1px solid var(--border, rgba(48,39,34,0.15));
     border-radius: 6px;
     padding: 0.45rem 1rem 0.45rem 0.75rem;
     font-size: 0.84rem;
-    color: var(--ink, #2B1B14);
+    color: var(--ink, #302722);
     outline: none;
     cursor: pointer;
   }
@@ -691,7 +733,7 @@ products = (products || []).map((p: any) => {
   /* Empty State */
   .empty-state-box {
     background: #FFFFFF;
-    border: 1px dashed var(--border, rgba(43,27,20,0.2));
+    border: 1px dashed var(--border, rgba(48,39,34,0.2));
     border-radius: var(--radius, 10px);
     padding: 4rem 2rem;
     text-align: center;
@@ -703,9 +745,9 @@ products = (products || []).map((p: any) => {
   }
 
   .empty-state-box h3 {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 1.6rem;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin: 0 0 0.5rem 0;
   }
 
@@ -716,7 +758,7 @@ products = (products || []).map((p: any) => {
 
   .btn-clear-filters {
     display: inline-block;
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     padding: 0.65rem 1.5rem;
     border-radius: 6px;
@@ -736,18 +778,18 @@ products = (products || []).map((p: any) => {
 
   .pagination-btn {
     background: #FFFFFF;
-    border: 1px solid var(--border, rgba(43,27,20,0.15));
+    border: 1px solid var(--border, rgba(48,39,34,0.15));
     padding: 0.55rem 1.25rem;
     border-radius: 6px;
     font-size: 0.84rem;
     font-weight: 600;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     text-decoration: none;
     transition: all 0.2s;
   }
 
   .pagination-btn:hover {
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
   }
 
@@ -757,11 +799,35 @@ products = (products || []).map((p: any) => {
   }
 
   @media (max-width: 1024px) {
+    .collection-header {
+      padding: 2.25rem 0 2rem;
+    }
+    .collection-title {
+      font-size: 2.15rem;
+    }
     .collection-layout-wrapper {
       grid-template-columns: 1fr;
+      gap: 1.75rem;
+      padding-top: 2rem;
     }
     .filter-sidebar {
       position: static;
+      padding: 1rem 1.25rem;
+    }
+    .filter-toggle-btn {
+      display: inline-flex;
+    }
+    .filter-sidebar.is-collapsed .filter-sidebar__header {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+    .filter-sidebar.is-collapsed .filter-groups-body {
+      display: none;
+    }
+    .collection-toolbar {
+      flex-wrap: wrap;
+      gap: 0.85rem;
     }
     .grid-toggles {
       display: none;
@@ -773,6 +839,12 @@ products = (products || []).map((p: any) => {
   }
 
   @media (max-width: 640px) {
+    .collection-title {
+      font-size: 1.85rem;
+    }
+    .collection-desc {
+      font-size: 0.95rem;
+    }
     .collection-grid.cols-2,
     .collection-grid.cols-3,
     .collection-grid.cols-4 {
@@ -787,6 +859,20 @@ products = (products || []).map((p: any) => {
 </style>
 
 <script>
+  // Mobile/Tablet collapsible filter sidebar toggle
+  const filterSidebar = document.getElementById('filter-sidebar');
+  const filterToggleBtn = document.getElementById('filter-toggle-btn');
+  const filterToggleLabel = filterToggleBtn?.querySelector('.filter-toggle-label');
+
+  filterToggleBtn?.addEventListener('click', () => {
+    if (!filterSidebar) return;
+    const isCollapsed = filterSidebar.classList.toggle('is-collapsed');
+    filterToggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+    if (filterToggleLabel) {
+      filterToggleLabel.textContent = isCollapsed ? 'Show Filters' : 'Minimize';
+    }
+  });
+
   // Grid column toggles (2, 3, 4)
   const toggleBtns = document.querySelectorAll('.grid-toggle-btn');
   const grid = document.getElementById('collection-grid');

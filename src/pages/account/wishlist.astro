@@ -4,7 +4,6 @@
 import Base from '../../layouts/Base.astro';
 import { site } from '../../config/site';
 import { getDB, all } from '../../lib/db';
-import { formatPrice } from '../../lib/format';
 
 const user = (Astro.locals as any).user;
 if (!user) {
@@ -141,23 +140,12 @@ if (env?.DB) {
                       )}
                     </div>
 
-                    <div class="wishlist-pricing">
-                      {item.price_paise ? (
-                        <span class="wishlist-price">{formatPrice(item.price_paise)}</span>
-                      ) : (
-                        <span class="wishlist-price-request">Price on request</span>
-                      )}
-                      {item.compare_at_paise && item.compare_at_paise > item.price_paise && (
-                        <span class="wishlist-compare">{formatPrice(item.compare_at_paise)}</span>
-                      )}
-                    </div>
-
                     <div class="wishlist-actions">
-                      {item.price_paise && item.default_variant_id && inStock ? (
+                      {inStock ? (
                         <button
                           type="button"
                           class="btn-wishlist-cart"
-                          data-variant-id={item.default_variant_id}
+                          data-variant-id={item.default_variant_id || (Number(String(item.product_id).replace(/\D/g, '')) || 1)}
                           data-product-name={item.name}
                         >
                           Add to Cart
@@ -213,9 +201,9 @@ if (env?.DB) {
     top: 6rem;
     background: #FFFFFF;
     border-radius: 12px;
-    border: 1px solid var(--border, rgba(43,27,20,0.1));
+    border: 1px solid var(--border, rgba(48,39,34,0.1));
     overflow: hidden;
-    box-shadow: 0 4px 16px rgba(43,27,20,0.03);
+    box-shadow: 0 4px 16px rgba(48,39,34,0.03);
   }
   @media (max-width: 900px) {
     .account-sidebar {
@@ -227,14 +215,14 @@ if (env?.DB) {
   .user-avatar-card {
     padding: 1.75rem 1.25rem;
     background: #FBF7F1;
-    border-bottom: 1px solid rgba(43,27,20,0.08);
+    border-bottom: 1px solid rgba(48,39,34,0.08);
     text-align: center;
   }
   .avatar-circle {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     font-size: 1.35rem;
     font-weight: 700;
@@ -242,12 +230,12 @@ if (env?.DB) {
     align-items: center;
     justify-content: center;
     margin: 0 auto 0.75rem;
-    border: 3px solid rgba(185,128,58,0.3);
+    border: 3px solid rgba(181,139,97,0.3);
   }
   .user-display-name {
     display: block;
     font-size: 1.05rem;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     font-family: var(--font-head, Georgia);
   }
   .user-email-text {
@@ -267,7 +255,7 @@ if (env?.DB) {
     gap: 0.75rem;
     padding: 0.7rem 0.85rem;
     border-radius: 6px;
-    color: var(--ink, #2B1B14);
+    color: var(--ink, #302722);
     text-decoration: none;
     font-size: 0.875rem;
     font-weight: 500;
@@ -275,10 +263,10 @@ if (env?.DB) {
   }
   .account-nav-link:hover {
     background: #F4EFEA;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
   }
   .account-nav-link.is-active {
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     font-weight: 600;
   }
@@ -302,7 +290,7 @@ if (env?.DB) {
   .account-heading {
     font-family: var(--font-head, Georgia);
     font-size: 2rem;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin: 0 0 0.25rem 0;
   }
   .account-sub {
@@ -312,12 +300,12 @@ if (env?.DB) {
   }
   .wishlist-count-badge {
     background: #F4EFEA;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     padding: 0.4rem 0.85rem;
     border-radius: 20px;
     font-size: 0.85rem;
     font-weight: 600;
-    border: 1px solid rgba(43,27,20,0.1);
+    border: 1px solid rgba(48,39,34,0.1);
   }
 
   /* Wishlist Grid */
@@ -329,7 +317,7 @@ if (env?.DB) {
 
   .wishlist-card {
     background: #FFFFFF;
-    border: 1px solid var(--border, rgba(43,27,20,0.1));
+    border: 1px solid var(--border, rgba(48,39,34,0.1));
     border-radius: 10px;
     overflow: hidden;
     display: flex;
@@ -339,7 +327,7 @@ if (env?.DB) {
   }
   .wishlist-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(43,27,20,0.08);
+    box-shadow: 0 8px 24px rgba(48,39,34,0.08);
   }
 
   .wishlist-media {
@@ -394,7 +382,7 @@ if (env?.DB) {
     border-radius: 4px;
     color: #FFFFFF;
   }
-  .badge--hot { background: #4A2C1D; }
+  .badge--hot { background: #54252E; }
   .badge--new { background: #2F6B4F; }
   .badge--sale { background: #A8442A; }
 
@@ -408,7 +396,7 @@ if (env?.DB) {
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--accent, #B9803A);
+    color: var(--accent, #B58B61);
     font-weight: 700;
     margin-bottom: 0.25rem;
   }
@@ -421,11 +409,11 @@ if (env?.DB) {
     min-height: 2.6em;
   }
   .wishlist-title a {
-    color: var(--ink, #2B1B14);
+    color: var(--ink, #302722);
     text-decoration: none;
   }
   .wishlist-title a:hover {
-    color: var(--accent, #B9803A);
+    color: var(--accent, #B58B61);
   }
   .wishlist-dimension {
     font-size: 0.75rem;
@@ -434,7 +422,7 @@ if (env?.DB) {
   }
 
   .wishlist-stock {
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.85rem;
   }
   .stock-pill {
     font-size: 0.72rem;
@@ -445,32 +433,9 @@ if (env?.DB) {
   .stock-pill--low { color: #D97706; }
   .stock-pill--out { color: #991B1B; }
 
-  .wishlist-pricing {
-    display: flex;
-    align-items: baseline;
-    gap: 0.4rem;
-    margin-top: auto;
-    margin-bottom: 0.85rem;
-  }
-  .wishlist-price {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--primary, #4A2C1D);
-  }
-  .wishlist-compare {
-    font-size: 0.8rem;
-    text-decoration: line-through;
-    color: var(--ink-2, #6B5A50);
-    opacity: 0.7;
-  }
-  .wishlist-price-request {
-    font-size: 0.85rem;
-    font-style: italic;
-    color: var(--ink-2, #6B5A50);
-  }
-
   .wishlist-actions {
     display: flex;
+    margin-top: auto;
   }
   .btn-wishlist-cart,
   .btn-wishlist-view {
@@ -486,7 +451,7 @@ if (env?.DB) {
     box-sizing: border-box;
   }
   .btn-wishlist-cart {
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     border: none;
   }
@@ -495,8 +460,8 @@ if (env?.DB) {
   }
   .btn-wishlist-view {
     background: #F4EFEA;
-    color: var(--primary, #4A2C1D);
-    border: 1px solid rgba(43,27,20,0.1);
+    color: var(--primary, #54252E);
+    border: 1px solid rgba(48,39,34,0.1);
   }
   .btn-wishlist-view:hover {
     background: #E8DCCF;
@@ -506,12 +471,12 @@ if (env?.DB) {
   .wishlist-empty-card {
     background: #FFFFFF;
     border-radius: 12px;
-    border: 1px solid var(--border, rgba(43,27,20,0.1));
+    border: 1px solid var(--border, rgba(48,39,34,0.1));
     padding: 4rem 2rem;
     text-align: center;
     max-width: 520px;
     margin: 2rem auto;
-    box-shadow: 0 4px 20px rgba(43,27,20,0.04);
+    box-shadow: 0 4px 20px rgba(48,39,34,0.04);
   }
   .empty-icon {
     font-size: 3rem;
@@ -522,7 +487,7 @@ if (env?.DB) {
   .empty-title {
     font-family: var(--font-head, Georgia);
     font-size: 1.75rem;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin: 0 0 0.75rem 0;
   }
   .empty-desc {
@@ -533,7 +498,7 @@ if (env?.DB) {
   }
   .btn-explore-catalog {
     display: inline-block;
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     padding: 0.75rem 1.75rem;
     border-radius: 8px;

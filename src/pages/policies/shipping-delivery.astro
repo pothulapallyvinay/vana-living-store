@@ -16,13 +16,10 @@ import { site, shipping } from '../../config/site';
         {site.name} delivers handcrafted 3D layered wooden art, clocks, and designer lighting fixtures to all serviceable postal PIN codes across India via premium surface and air express couriers (including Blue Dart, Delhivery, DTDC, and India Post Speed Post).
       </p>
 
-      <h2>2. Shipping Charges & Free Delivery Threshold</h2>
+      <h2>2. Shipping Charges &amp; Insured Delivery</h2>
       <ul>
         <li>
-          <strong>Complimentary Free Shipping:</strong> Orders with a subtotal value of <strong>₹{Math.floor(shipping.freeAbovePaise / 100).toLocaleString('en-IN')} or above</strong> qualify for complimentary free delivery across India.
-        </li>
-        <li>
-          <strong>Standard Flat Rate:</strong> For orders below this threshold, a flat delivery fee of <strong>₹{Math.floor(shipping.flatRatePaise / 100)}</strong> is applied at checkout.
+          <strong>Complimentary Insured Shipping:</strong> {site.name} provides insured pan-India courier delivery across all serviceable locations. Shipping timelines and logistics details are confirmed directly with your studio quote.
         </li>
       </ul>
 
@@ -47,9 +44,9 @@ import { site, shipping } from '../../config/site';
         Every dimensional wood sculpture is cushioned with high-density EPE foam suspension, sealed against moisture, and crated inside rigid corrugated wooden reinforcement frames.
       </p>
 
-      <h2>6. Cash on Delivery (COD) Rules</h2>
+      <h2>6. Studio Order Confirmation &amp; Dispatch</h2>
       <p>
-        Cash on Delivery is enabled for orders up to <strong>₹{Math.floor(shipping.codLimitPaise / 100).toLocaleString('en-IN')}</strong>. For orders exceeding this threshold, a <strong>{shipping.advancePercent}% advance payment</strong> is processed online via Razorpay to confirm custom lumber dedication, with the remaining balance due upon physical delivery.
+        Once your order request or custom commission is confirmed with our Patna studio team, we share full production timelines and payment options directly via email and WhatsApp prior to dispatch.
       </p>
 
       <h2>7. Shipment Tracking & Inquiries</h2>
@@ -62,12 +59,12 @@ import { site, shipping } from '../../config/site';
 
 <style>
   .policy-container { padding-top: 3.5rem; padding-bottom: 6rem; max-width: 840px; }
-  .policy-tag { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em; color: var(--accent, #B9803A); }
-  .policy-title { font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif); font-size: 2.75rem; color: var(--primary, #4A2C1D); margin: 0.5rem 0 0.25rem; }
-  .policy-update { font-size: 0.8125rem; color: var(--ink-2, #6B5A50); margin-bottom: 2.5rem; }
-  .policy-body h2 { font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif); font-size: 1.5rem; color: var(--primary, #4A2C1D); margin: 2rem 0 0.75rem; }
-  .policy-body p, .policy-body li { font-size: 0.95rem; line-height: 1.7; color: var(--ink-2, #6B5A50); }
+  .policy-tag { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em; color: var(--accent, #B58B61); }
+  .policy-title { font-family: var(--font-head, 'DM Serif Display', Georgia, serif); font-size: 2.75rem; color: var(--primary, #54252E); margin: 0.5rem 0 0.25rem; }
+  .policy-update { font-size: 0.8125rem; color: var(--ink-2, #5C4D44); margin-bottom: 2.5rem; }
+  .policy-body h2 { font-family: var(--font-head, 'DM Serif Display', Georgia, serif); font-size: 1.5rem; color: var(--primary, #54252E); margin: 2rem 0 0.75rem; }
+  .policy-body p, .policy-body li { font-size: 0.95rem; line-height: 1.7; color: var(--ink-2, #5C4D44); }
   .policy-body ul { padding-left: 1.25rem; margin-bottom: 1.25rem; }
   .policy-body li { margin-bottom: 0.5rem; }
-  .policy-body a { color: var(--accent, #B9803A); font-weight: 600; }
+  .policy-body a { color: var(--accent, #B58B61); font-weight: 600; }
 </style>

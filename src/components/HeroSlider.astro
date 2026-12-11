@@ -10,23 +10,14 @@ export interface HeroSlide {
   secondaryCtaText?: string;
   secondaryCtaUrl?: string;
   image: string;
-  aspectClass?: string;
+  bgImage: string;
+  badge?: string;
+  caption?: string;
 }
 
 const slides: HeroSlide[] = [
   {
     id: 1,
-    tag: "HANDCRAFTED ARCHITECTURAL ART",
-    headline: "Intricate 3D Multi-Layered Wooden Mandalas & Wall Sculptures",
-    subline: "Laser-cut in fine birch ply and solid walnut, finished by hand with warm ambient LED glow for modern Indian interiors.",
-    ctaText: "Explore Mandala Collection",
-    ctaUrl: "/collections/mandala-wall-art",
-    secondaryCtaText: "View All Wall Art",
-    secondaryCtaUrl: "/collections/wall-art",
-    image: "/media/products/P01/2.svg",
-  },
-  {
-    id: 2,
     tag: "DESIGN STUDIO SPOTLIGHT",
     headline: "MATRA HAUS Curved Wooden Slat Pendant Fixtures",
     subline: "Sculptural lighting installations that transform living rooms and dining spaces through graceful acoustic timber curves.",
@@ -35,6 +26,23 @@ const slides: HeroSlide[] = [
     secondaryCtaText: "All Designer Lighting",
     secondaryCtaUrl: "/collections/lighting",
     image: "/media/products/P17/39.svg",
+    bgImage: "/images/hero/hero-bg-pendant.jpg",
+    badge: "P17 STUDIO EDITION",
+    caption: "Acoustic Curved Timber Fins · 3000K Warm Glare-Free Ambient Luminescence"
+  },
+  {
+    id: 2,
+    tag: "HANDCRAFTED ARCHITECTURAL ART",
+    headline: "Intricate 3D Multi-Layered Wooden Mandalas & Wall Sculptures",
+    subline: "Laser-cut in fine birch ply and solid walnut, finished by hand with warm ambient LED glow for modern Indian interiors.",
+    ctaText: "Explore Mandala Collection",
+    ctaUrl: "/collections/mandala-wall-art",
+    secondaryCtaText: "View All Wall Art",
+    secondaryCtaUrl: "/collections/wall-art",
+    image: "/media/products/P01/2.svg",
+    bgImage: "/images/hero/hero-bg-mandala.jpg",
+    badge: "MULTI-LAYER RELIEF",
+    caption: "Sustainably Sourced Russian Birch Ply · Floating Rear 3000K LED Chassis"
   },
   {
     id: 3,
@@ -43,15 +51,18 @@ const slides: HeroSlide[] = [
     subline: "Where multi-tier relief woodwork meets silent German sweep clockwork. Statements for offices, living rooms, and gifting.",
     ctaText: "Shop Artisan Clocks",
     ctaUrl: "/collections/clocks",
-    secondaryCtaText: "Shop by Space",
-    secondaryCtaUrl: "/collections/all?space=living-room",
+    secondaryCtaText: "Custom Designs",
+    secondaryCtaUrl: "/custom-designs",
     image: "/media/products/P21/52.svg",
+    bgImage: "/images/hero/hero-bg-clock.jpg",
+    badge: "GERMAN SWEEP CLOCK",
+    caption: "Solid Walnut Architectural Tiers · Silent Sweep Continuous Movement"
   }
 ];
 ---
 
 <section class="hero-slider-section" id="hero-slider" aria-label="Hero Carousel">
-  <div class="hero-slider-container">
+  <div class="hero-slider-viewport">
     {slides.map((slide, idx) => (
       <div
         class={`hero-slide ${idx === 0 ? 'is-active' : ''}`}
@@ -60,30 +71,52 @@ const slides: HeroSlide[] = [
         aria-roledescription="slide"
         aria-label={`${idx + 1} of ${slides.length}: ${slide.headline}`}
       >
-        <div class="hero-slide__content">
-          <span class="hero-tag animate-in">{slide.tag}</span>
-          <h1 class="hero-headline animate-in">{slide.headline}</h1>
-          <p class="hero-subline animate-in">{slide.subline}</p>
-          <div class="hero-cta-group animate-in">
-            <a href={slide.ctaUrl} class="btn-hero-primary">{slide.ctaText} &rarr;</a>
-            {slide.secondaryCtaText && slide.secondaryCtaUrl && (
-              <a href={slide.secondaryCtaUrl} class="btn-hero-secondary">{slide.secondaryCtaText}</a>
-            )}
-          </div>
+        <!-- Matching Background Image with Luxury Scrim -->
+        <div class="hero-slide__bg" style={`background-image: url('${slide.bgImage}');`}>
+          <div class="hero-slide__scrim"></div>
         </div>
 
-        <div class="hero-slide__image-wrap">
-          <div class="image-art-frame">
-            <img
-              src={slide.image}
-              alt={slide.headline}
-              class="hero-img"
-              loading={idx === 0 ? "eager" : "lazy"}
-              fetchpriority={idx === 0 ? "high" : "auto"}
-              width="640"
-              height="640"
-            />
-            <div class="ambient-glow"></div>
+        <!-- Foreground Content Container -->
+        <div class="site-container hero-slide__grid">
+          <!-- Text Section on left -->
+          <div class="hero-slide__content">
+            <span class="hero-tag">
+              <span class="tag-spark" aria-hidden="true">✦</span>
+              {slide.tag}
+            </span>
+            <h1 class="hero-headline">{slide.headline}</h1>
+            <p class="hero-subline">{slide.subline}</p>
+            <div class="hero-cta-group">
+              <a href={slide.ctaUrl} class="btn-hero-primary">
+                <span>{slide.ctaText}</span>
+                <span class="cta-arrow">&rarr;</span>
+              </a>
+              {slide.secondaryCtaText && slide.secondaryCtaUrl && (
+                <a href={slide.secondaryCtaUrl} class="btn-hero-secondary">
+                  {slide.secondaryCtaText}
+                </a>
+              )}
+            </div>
+          </div>
+
+          <!-- Product Showcase Card on it -->
+          <div class="hero-slide__image-wrap">
+            <div class="hero-product-card">
+              {slide.badge && <span class="product-badge-float">{slide.badge}</span>}
+              <div class="product-img-stage">
+                <img
+                  src={slide.image}
+                  alt={slide.headline}
+                  class="hero-img"
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  fetchpriority={idx === 0 ? "high" : "auto"}
+                  width="440"
+                  height="440"
+                />
+                <div class="ambient-glow" aria-hidden="true"></div>
+              </div>
+              {slide.caption && <p class="hero-card-caption">{slide.caption}</p>}
+            </div>
           </div>
         </div>
       </div>
@@ -118,71 +151,121 @@ const slides: HeroSlide[] = [
 <style>
   .hero-slider-section {
     position: relative;
-    background: linear-gradient(135deg, #FBF7F1 0%, #F5ECDF 100%);
+    background: #231815;
     overflow: hidden;
-    border-bottom: 1px solid var(--border, rgba(43,27,20,0.1));
+    width: 100%;
+    border-bottom: 1px solid rgba(84, 37, 46, 0.2);
   }
 
-  .hero-slider-container {
-    max-width: 1400px;
-    margin: 0 auto;
+  .hero-slider-viewport {
     position: relative;
-    min-height: 560px;
-    display: flex;
-    align-items: center;
+    width: 100%;
+    min-height: 600px;
   }
 
   .hero-slide {
-    position: absolute;
-    inset: 0;
-    padding: 4rem 2rem 5rem;
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 3.5rem;
+    display: none;
+    position: relative;
+    width: 100%;
+    min-height: 600px;
     align-items: center;
     opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s;
-    pointer-events: none;
+    transition: opacity 0.6s ease;
   }
 
   .hero-slide.is-active {
+    display: flex;
     opacity: 1;
-    visibility: visible;
     pointer-events: auto;
+  }
+
+  /* Full-bleed background layer */
+  .hero-slide__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center right;
+    z-index: 0;
+  }
+
+  /* Luxury Cinema Scrim Overlay */
+  .hero-slide__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(26, 18, 16, 0.94) 0%,
+      rgba(26, 18, 16, 0.86) 42%,
+      rgba(26, 18, 16, 0.45) 75%,
+      rgba(26, 18, 16, 0.20) 100%
+    );
+  }
+
+  .site-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    width: 100%;
+  }
+
+  .hero-slide__grid {
     position: relative;
+    z-index: 2;
+    padding: 5rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 4rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  .hero-slide__content {
+    max-width: 650px;
   }
 
   .hero-tag {
-    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.15em;
-    color: var(--accent, #B9803A);
-    display: inline-block;
-    margin-bottom: 1rem;
+    letter-spacing: 0.18em;
+    color: #E2B273;
+    margin-bottom: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  .tag-spark {
+    font-size: 0.85rem;
+    color: #E2B273;
   }
 
   .hero-headline {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
-    font-size: 3.1rem;
-    font-weight: 700;
-    line-height: 1.15;
-    color: var(--primary, #4A2C1D);
-    margin: 0 0 1.25rem 0;
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: 3.35rem;
+    font-weight: 400;
+    line-height: 1.14;
+    color: #FFFFFF;
+    margin: 0 0 1.35rem 0;
     letter-spacing: -0.01em;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
   }
 
   .hero-subline {
+    font-family: var(--font-body, 'Poppins', sans-serif);
     font-size: 1.0625rem;
-    line-height: 1.6;
-    color: var(--ink-2, #6B5A50);
-    margin: 0 0 2rem 0;
-    max-width: 540px;
+    line-height: 1.65;
+    color: rgba(245, 240, 232, 0.92);
+    margin: 0 0 2.25rem 0;
+    max-width: 560px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
   }
 
   .hero-cta-group {
     display: flex;
-    gap: 1rem;
+    gap: 1.15rem;
     flex-wrap: wrap;
     align-items: center;
   }
@@ -190,126 +273,202 @@ const slides: HeroSlide[] = [
   .btn-hero-primary {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    background: var(--primary, #4A2C1D);
+    gap: 0.6rem;
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     font-size: 0.9375rem;
     font-weight: 600;
-    padding: 0.85rem 1.75rem;
+    padding: 0.95rem 1.85rem;
     border-radius: 8px;
     text-decoration: none;
+    border: 1px solid rgba(181, 139, 97, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     transition: all 0.25s ease;
-    box-shadow: 0 4px 14px rgba(74, 44, 29, 0.25);
   }
 
   .btn-hero-primary:hover {
-    background: #3A2013;
+    background: #6B303B;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(74, 44, 29, 0.35);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    border-color: #E2B273;
+  }
+
+  .cta-arrow {
+    transition: transform 0.2s ease;
+    display: inline-block;
+  }
+
+  .btn-hero-primary:hover .cta-arrow {
+    transform: translateX(3px);
   }
 
   .btn-hero-secondary {
     display: inline-flex;
     align-items: center;
-    background: transparent;
-    color: var(--primary, #4A2C1D);
-    border: 1px solid rgba(74, 44, 29, 0.3);
+    background: rgba(245, 240, 232, 0.08);
+    color: #F5F0E8;
+    border: 1px solid rgba(245, 240, 232, 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     font-size: 0.9375rem;
     font-weight: 600;
-    padding: 0.85rem 1.5rem;
+    padding: 0.95rem 1.6rem;
     border-radius: 8px;
     text-decoration: none;
     transition: all 0.2s ease;
   }
 
   .btn-hero-secondary:hover {
-    background: rgba(74, 44, 29, 0.05);
-    border-color: var(--primary, #4A2C1D);
+    background: rgba(245, 240, 232, 0.18);
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+    transform: translateY(-2px);
   }
 
+  /* Product Showcase Card on top of Background */
   .hero-slide__image-wrap {
     display: flex;
     justify-content: center;
     align-items: center;
-    position: relative;
   }
 
-  .image-art-frame {
+  .hero-product-card {
+    background: rgba(38, 27, 24, 0.55);
+    border: 1px solid rgba(245, 240, 232, 0.22);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 18px;
+    padding: 2.25rem 2rem 1.75rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    text-align: center;
     position: relative;
     width: 100%;
-    max-width: 500px;
-    aspect-ratio: 1 / 1;
-    border-radius: 16px;
-    background: #FFFFFF;
-    box-shadow: 0 20px 50px rgba(43, 27, 20, 0.12);
-    overflow: hidden;
-    border: 1px solid rgba(185, 128, 58, 0.2);
+    max-width: 460px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .hero-product-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(226, 178, 115, 0.45);
+  }
+
+  .product-badge-float {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #B58B61;
+    color: #FFFFFF;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.95rem;
+    border-radius: 20px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+
+  .product-img-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 290px;
   }
 
   .hero-img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    max-width: 310px;
+    max-height: 310px;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
+    position: relative;
+    z-index: 2;
+    transition: transform 0.4s ease;
   }
 
-  .hero-slide:hover .hero-img {
-    transform: scale(1.03);
+  .hero-product-card:hover .hero-img {
+    transform: scale(1.04);
   }
 
   .ambient-glow {
     position: absolute;
-    inset: 0;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(226, 178, 115, 0.32) 0%, transparent 70%);
+    z-index: 1;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, rgba(185, 128, 58, 0.1) 0%, transparent 70%);
+  }
+
+  .hero-card-caption {
+    font-family: var(--font-body, 'Poppins', sans-serif);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: rgba(245, 240, 232, 0.8);
+    margin: 1.25rem 0 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(245, 240, 232, 0.12);
+    letter-spacing: 0.01em;
   }
 
   /* Slider Controls */
   .slider-controls {
     position: absolute;
-    bottom: 1.5rem;
-    left: 2rem;
-    right: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    bottom: 2rem;
+    left: 0;
+    right: 0;
     z-index: 10;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
   }
 
   .slider-dots {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.6rem;
+    align-items: center;
+    pointer-events: auto;
   }
 
   .slider-dot {
-    width: 28px;
-    height: 4px;
-    background: rgba(74, 44, 29, 0.2);
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.35);
     border: none;
-    border-radius: 2px;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: all 0.3s ease;
     padding: 0;
   }
 
   .slider-dot.is-active {
-    width: 48px;
-    background: var(--accent, #B9803A);
+    width: 36px;
+    background: #E2B273;
+    box-shadow: 0 0 12px rgba(226, 178, 115, 0.5);
   }
 
   .slider-arrows {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.6rem;
+    pointer-events: auto;
   }
 
   .slider-arrow {
-    width: 36px;
-    height: 36px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(43,27,20,0.1);
-    color: var(--primary, #4A2C1D);
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -318,29 +477,113 @@ const slides: HeroSlide[] = [
   }
 
   .slider-arrow:hover {
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
+    border-color: #E2B273;
     color: #FFFFFF;
+    transform: scale(1.05);
   }
 
+  /* Tablet & Responsive */
   @media (max-width: 1024px) {
-    .hero-headline {
-      font-size: 2.3rem;
-    }
+    .hero-slider-viewport,
     .hero-slide {
+      min-height: auto;
+    }
+    .hero-slide__grid {
       grid-template-columns: 1fr;
-      gap: 2rem;
-      padding: 3rem 1.5rem 4.5rem;
+      gap: 2.75rem;
       text-align: center;
+      padding: 4rem 1.5rem 5.5rem;
+    }
+    .hero-slide__scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(26, 18, 16, 0.94) 0%,
+        rgba(26, 18, 16, 0.84) 48%,
+        rgba(26, 18, 16, 0.94) 100%
+      );
+    }
+    .hero-headline {
+      font-size: 2.5rem;
     }
     .hero-subline {
       margin-left: auto;
       margin-right: auto;
+      max-width: 480px;
     }
     .hero-cta-group {
       justify-content: center;
     }
-    .image-art-frame {
-      max-width: 380px;
+    .slider-controls {
+      bottom: 1.5rem;
+    }
+  }
+
+  /* Mobile screen */
+  @media (max-width: 640px) {
+    .hero-slide__grid {
+      padding: 3rem 1rem 4.75rem;
+      gap: 2rem;
+    }
+    .hero-tag {
+      font-size: 0.72rem;
+      margin-bottom: 0.85rem;
+    }
+    .hero-headline {
+      font-size: 1.95rem;
+      line-height: 1.2;
+      margin-bottom: 0.85rem;
+    }
+    .hero-subline {
+      font-size: 0.875rem;
+      line-height: 1.55;
+      margin-bottom: 1.5rem;
+    }
+    .hero-cta-group {
+      flex-direction: column;
+      width: 100%;
+      max-width: 280px;
+      margin: 0 auto;
+      gap: 0.75rem;
+    }
+    .btn-hero-primary,
+    .btn-hero-secondary {
+      width: 100%;
+      justify-content: center;
+      font-size: 0.875rem;
+      padding: 0.8rem 1.25rem;
+    }
+    .hero-product-card {
+      padding: 1.5rem 1rem 1rem;
+      max-width: 300px;
+      border-radius: 14px;
+    }
+    .product-img-stage {
+      min-height: 200px;
+    }
+    .hero-img {
+      max-width: 200px;
+      max-height: 200px;
+    }
+    .hero-card-caption {
+      font-size: 0.75rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+    }
+    .slider-controls {
+      bottom: 1rem;
+      padding: 0 1rem;
+    }
+    .slider-arrow {
+      width: 36px;
+      height: 36px;
+    }
+    .slider-dot {
+      width: 6px;
+      height: 6px;
+    }
+    .slider-dot.is-active {
+      width: 26px;
     }
   }
 </style>
@@ -385,7 +628,7 @@ const slides: HeroSlide[] = [
 
     function startAuto() {
       if (!timer) {
-        timer = window.setInterval(nextSlide, 6000);
+        timer = window.setInterval(nextSlide, 6500);
       }
     }
 

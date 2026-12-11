@@ -2,19 +2,19 @@
 /* Minimalist, fast, responsive admin interface */
 
 :root {
-  --admin-bg: #F4EFEA;
+  --admin-bg: #F5F0E8;
   --admin-surface: #FFFFFF;
-  --admin-sidebar: #2B1B14;
-  --admin-sidebar-text: #E8DCCF;
-  --admin-sidebar-hover: #3E291F;
-  --admin-primary: #4A2C1D;
-  --admin-accent: #B9803A;
-  --admin-border: rgba(43, 27, 20, 0.1);
-  --admin-ink: #2B1B14;
-  --admin-ink-muted: #6B5A50;
+  --admin-sidebar: #54252E;
+  --admin-sidebar-text: #F5F0E8;
+  --admin-sidebar-hover: #421D24;
+  --admin-primary: #54252E;
+  --admin-accent: #B58B61;
+  --admin-border: rgba(48, 39, 34, 0.1);
+  --admin-ink: #302722;
+  --admin-ink-muted: #5C4D44;
   --admin-radius: 8px;
-  --admin-font: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --admin-font-head: 'Cormorant Garamond', Georgia, serif;
+  --admin-font: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --admin-font-head: 'DM Serif Display', Georgia, serif;
 }
 
 body.admin-body {

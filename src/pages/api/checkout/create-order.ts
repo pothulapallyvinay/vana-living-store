@@ -54,10 +54,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     const db = getDB(env);
 
-    // 2. Authoritative Server Re-Pricing (Never trust browser amounts)
+    // 2. Authoritative Server Lookup (no client price trust)
     const pricing = await priceCart(db, lines, coupon_code);
-    if (pricing.lines.length === 0 || pricing.total_paise <= 0) {
-      return new Response(JSON.stringify({ error: 'Unable to calculate price for selected items.' }), { status: 400 });
+    if (pricing.lines.length === 0) {
+      return new Response(JSON.stringify({ error: 'Unable to process selected items.' }), { status: 400 });
     }
 
     // Check availability
@@ -71,9 +71,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
     let payablePaise = pricing.total_paise;
     let advancePaidPaise = 0;
     let balanceDuePaise = 0;
-    let chosenMethod: 'online' | 'cod' | 'cod_partial' = payment_method === 'cod' ? 'cod' : 'online';
+    let chosenMethod: 'online' | 'cod' | 'cod_partial' = payment_method === 'cod' || payment_method === 'quote' ? 'cod' : 'online';
 
-    if (payment_method === 'cod') {
+    if (payment_method === 'quote') {
+      chosenMethod = 'cod';
+      payablePaise = 0;
+      balanceDuePaise = pricing.total_paise;
+    } else if (payment_method === 'cod') {
       if (!pricing.cod_available) {
         return new Response(JSON.stringify({
           error: `Cash on Delivery is unavailable for this order value (orders must be under ₹${Math.floor((pricing.cod_max_limit_paise || 10000000) / 100).toLocaleString('en-IN')}). Please choose online payment.`

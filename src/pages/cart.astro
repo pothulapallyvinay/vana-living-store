@@ -28,10 +28,9 @@ import { site, shipping } from '../config/site';
           <table class="cart-table" aria-label="Shopping Cart Items">
             <thead>
               <tr>
-                <th scope="col" style="width: 50%;">Craft Piece</th>
-                <th scope="col" style="width: 18%;">Price</th>
-                <th scope="col" style="width: 18%;">Quantity</th>
-                <th scope="col" style="width: 14%; text-align: right;">Total</th>
+                <th scope="col" style="width: 56%;">Craft Piece</th>
+                <th scope="col" style="width: 22%;">Quantity</th>
+                <th scope="col" style="width: 22%; text-align: right;">Status</th>
               </tr>
             </thead>
             <tbody id="cart-table-body">
@@ -44,70 +43,49 @@ import { site, shipping } from '../config/site';
       <!-- Right: Sticky Order Summary (360px) -->
       <aside class="cart-summary-column">
         <div class="summary-card">
-          <h2 class="summary-title">Order Summary</h2>
+          <h2 class="summary-title">Order Request Summary</h2>
 
-          <!-- Free Shipping Progress Bar -->
-          <div class="shipping-progress-box" id="shipping-progress-box">
-            <div class="progress-message" id="progress-message">
-              Add more for free delivery
-            </div>
-            <div class="progress-bar-bg">
-              <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <!-- Price Lines -->
+          <!-- Price-Free Studio Summary -->
           <div class="summary-lines">
             <div class="summary-row">
-              <span class="row-label">Subtotal</span>
-              <span class="row-value" id="summary-subtotal">₹0</span>
-            </div>
-            <div class="summary-row" id="row-discount" style="display:none;">
-              <span class="row-label">Coupon Discount</span>
-              <span class="row-value discount" id="summary-discount">-₹0</span>
+              <span class="row-label">Selected Pieces</span>
+              <span class="row-value" id="summary-piece-count">0</span>
             </div>
             <div class="summary-row">
-              <span class="row-label">All-India Shipping</span>
-              <span class="row-value" id="summary-shipping">₹0</span>
+              <span class="row-label">Packaging</span>
+              <span class="row-value">Wooden Crate</span>
+            </div>
+            <div class="summary-row">
+              <span class="row-label">Delivery</span>
+              <span class="row-value">Pan-India Insured</span>
             </div>
             <div class="summary-divider"></div>
             <div class="summary-row summary-row--total">
-              <span class="total-label">Estimated Total</span>
-              <span class="total-value" id="summary-total">₹0</span>
+              <span class="total-label">Studio Quote</span>
+              <span class="total-value">On Request</span>
             </div>
-            <span class="tax-note">Inclusive of all Indian taxes (18% GST)</span>
-          </div>
-
-          <!-- Coupon Code Input -->
-          <div class="coupon-section">
-            <div class="coupon-form">
-              <input
-                type="text"
-                id="cart-coupon-input"
-                class="coupon-input"
-                placeholder="Enter promo code"
-                autocomplete="off"
-              />
-              <button type="button" id="cart-coupon-btn" class="coupon-btn">Apply</button>
-            </div>
-            <div id="coupon-feedback" class="coupon-feedback" aria-live="polite"></div>
+            <span class="tax-note">Our Patna studio team will confirm final dimensions, finishes, and quote directly with you.</span>
           </div>
 
           <!-- Checkout CTA -->
           <a href="/checkout" class="btn-proceed-checkout" id="btn-proceed-checkout">
-            <span>Proceed to Checkout</span>
+            <span>Proceed to Order Request</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
 
-          <!-- Payment Trust Notes -->
+          <a
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-whatsapp-cart"
+            id="btn-whatsapp-cart"
+          >
+            <span>Send Cart on WhatsApp &rarr;</span>
+          </a>
+
+          <!-- Trust Notes -->
           <div class="summary-trust-footer">
-            <span class="trust-note">🔒 Encrypted 256-bit Razorpay Checkout</span>
-            <div class="payment-pills">
-              <span>UPI</span>
-              <span>Cards</span>
-              <span>NetBanking</span>
-              <span>COD</span>
-            </div>
+            <span class="trust-note">🪵 Handcrafted to Order · Custom Sizing Available</span>
           </div>
         </div>
       </aside>
@@ -126,23 +104,23 @@ import { site, shipping } from '../config/site';
     justify-content: space-between;
     align-items: baseline;
     margin-bottom: 2.5rem;
-    border-bottom: 1px solid rgba(43,27,20,0.08);
+    border-bottom: 1px solid rgba(48,39,34,0.08);
     padding-bottom: 1.25rem;
     flex-wrap: wrap;
     gap: 1rem;
   }
 
   .cart-page-title {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 2.6rem;
     font-weight: 700;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin: 0;
   }
 
   .continue-shopping-link {
     font-size: 0.875rem;
-    color: var(--accent, #B9803A);
+    color: var(--accent, #B58B61);
     text-decoration: none;
     font-weight: 600;
   }
@@ -156,7 +134,7 @@ import { site, shipping } from '../config/site';
     text-align: center;
     background: #FFFFFF;
     border-radius: var(--radius, 10px);
-    border: 1px dashed var(--border, rgba(43,27,20,0.2));
+    border: 1px dashed var(--border, rgba(48,39,34,0.2));
     padding: 5rem 2rem;
   }
 
@@ -166,9 +144,9 @@ import { site, shipping } from '../config/site';
   }
 
   .cart-empty-box h2 {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 2rem;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin: 0 0 0.75rem 0;
   }
 
@@ -181,7 +159,7 @@ import { site, shipping } from '../config/site';
 
   .btn-start-shopping {
     display: inline-block;
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     padding: 0.85rem 2rem;
     border-radius: 8px;
@@ -204,7 +182,7 @@ import { site, shipping } from '../config/site';
 
   .cart-table-card {
     background: #FFFFFF;
-    border: 1px solid var(--border, rgba(43,27,20,0.1));
+    border: 1px solid var(--border, rgba(48,39,34,0.1));
     border-radius: var(--radius, 10px);
     overflow: hidden;
   }
@@ -223,19 +201,19 @@ import { site, shipping } from '../config/site';
     text-transform: uppercase;
     color: var(--ink-2, #6B5A50);
     padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--border, rgba(43,27,20,0.1));
+    border-bottom: 1px solid var(--border, rgba(48,39,34,0.1));
   }
 
   .cart-table td {
     padding: 1.25rem;
-    border-bottom: 1px solid rgba(43,27,20,0.06);
+    border-bottom: 1px solid rgba(48,39,34,0.06);
     vertical-align: middle;
   }
 
   /* Sticky Summary Card (380px) */
   .summary-card {
     background: #FFFFFF;
-    border: 1px solid var(--border, rgba(43,27,20,0.1));
+    border: 1px solid var(--border, rgba(48,39,34,0.1));
     border-radius: var(--radius, 10px);
     padding: 1.75rem;
     position: sticky;
@@ -243,16 +221,16 @@ import { site, shipping } from '../config/site';
   }
 
   .summary-title {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin: 0 0 1.25rem 0;
   }
 
   .shipping-progress-box {
     background: var(--bg, #FBF7F1);
-    border: 1px solid var(--border, rgba(43,27,20,0.12));
+    border: 1px solid var(--border, rgba(48,39,34,0.12));
     border-radius: 8px;
     padding: 0.85rem;
     margin-bottom: 1.5rem;
@@ -261,14 +239,14 @@ import { site, shipping } from '../config/site';
   .progress-message {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin-bottom: 0.4rem;
   }
 
   .progress-bar-bg {
     width: 100%;
     height: 6px;
-    background: rgba(43,27,20,0.1);
+    background: rgba(48,39,34,0.1);
     border-radius: 3px;
     overflow: hidden;
   }
@@ -290,7 +268,7 @@ import { site, shipping } from '../config/site';
     display: flex;
     justify-content: space-between;
     font-size: 0.9375rem;
-    color: var(--ink, #2B1B14);
+    color: var(--ink, #302722);
   }
 
   .summary-row.discount {
@@ -299,14 +277,14 @@ import { site, shipping } from '../config/site';
 
   .summary-divider {
     height: 1px;
-    background: rgba(43,27,20,0.1);
+    background: rgba(48,39,34,0.1);
     margin: 0.5rem 0;
   }
 
   .summary-row--total {
     font-size: 1.2rem;
     font-weight: 700;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
   }
 
   .tax-note {
@@ -326,7 +304,7 @@ import { site, shipping } from '../config/site';
 
   .coupon-input {
     flex: 1;
-    border: 1px solid var(--border, rgba(43,27,20,0.15));
+    border: 1px solid var(--border, rgba(48,39,34,0.15));
     border-radius: 6px;
     padding: 0.55rem 0.85rem;
     font-size: 0.84rem;
@@ -335,11 +313,11 @@ import { site, shipping } from '../config/site';
   }
 
   .coupon-input:focus {
-    border-color: var(--accent, #B9803A);
+    border-color: var(--accent, #B58B61);
   }
 
   .coupon-btn {
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     border: none;
     border-radius: 6px;
@@ -360,7 +338,7 @@ import { site, shipping } from '../config/site';
     justify-content: center;
     gap: 0.5rem;
     width: 100%;
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     padding: 0.9rem;
     border-radius: 8px;
@@ -372,6 +350,27 @@ import { site, shipping } from '../config/site';
 
   .btn-proceed-checkout:hover {
     background: #3A2013;
+  }
+
+  .btn-whatsapp-cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    background: #25D366;
+    color: #FFFFFF;
+    padding: 0.85rem;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: 0.75rem;
+    transition: background 0.2s;
+  }
+
+  .btn-whatsapp-cart:hover {
+    background: #1EBE5D;
   }
 
   .summary-trust-footer {
@@ -396,7 +395,7 @@ import { site, shipping } from '../config/site';
     font-size: 0.6875rem;
     font-weight: 600;
     background: var(--bg, #FBF7F1);
-    border: 1px solid rgba(43,27,20,0.1);
+    border: 1px solid rgba(48,39,34,0.1);
     border-radius: 4px;
     padding: 0.2rem 0.5rem;
     color: var(--ink-2, #6B5A50);
@@ -413,8 +412,6 @@ import { site, shipping } from '../config/site';
 </style>
 
 <script>
-  let appliedCoupon: string | null = null;
-
   async function loadCart() {
     const rawCart = JSON.parse(localStorage.getItem('cart') || '[]');
     const emptyBox = document.getElementById('cart-empty-state');
@@ -431,7 +428,7 @@ import { site, shipping } from '../config/site';
       const res = await fetch('/api/cart/price', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lines: rawCart, coupon_code: appliedCoupon }),
+        body: JSON.stringify({ lines: rawCart }),
       });
 
       if (!res.ok) throw new Error('Failed to load cart');
@@ -446,17 +443,17 @@ import { site, shipping } from '../config/site';
       if (emptyBox) emptyBox.style.display = 'none';
       if (layout) layout.style.display = 'grid';
 
-      // Render table rows
+      // Render table rows (without pricing)
       if (tableBody) {
         tableBody.innerHTML = data.lines.map((line: any) => `
           <tr data-line-id="${line.variant_id}">
             <td>
               <div style="display:flex;align-items:center;gap:1rem;">
                 <div style="width:72px;height:72px;border-radius:8px;overflow:hidden;background:#F3EBDF;flex-shrink:0;">
-                  <img src="${line.image || '/placeholder-decor.svg'}" alt="${line.product_name}" style="width:100%;height:100%;object-fit:cover;" />
+                  <img src="${line.image || line.image_path || '/placeholder-decor.svg'}" alt="${line.product_name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.onerror=null;this.src='/placeholder-decor.svg';" />
                 </div>
                 <div>
-                  <a href="/products/${line.product_id}" style="font-weight:600;color:#2B1B14;text-decoration:none;display:block;margin-bottom:0.25rem;">
+                  <a href="/products/${line.product_id}" style="font-weight:600;color:#302722;text-decoration:none;display:block;margin-bottom:0.25rem;">
                     ${line.product_name}
                   </a>
                   <span style="font-size:0.8125rem;color:#6B5A50;display:block;">${line.variant_label}</span>
@@ -466,43 +463,31 @@ import { site, shipping } from '../config/site';
                 </div>
               </div>
             </td>
-            <td style="font-weight:600;color:#2B1B14;">
-              ₹${Math.floor(line.price_paise / 100).toLocaleString('en-IN')}
-            </td>
             <td>
-              <div style="display:inline-flex;align-items:center;border:1px solid rgba(43,27,20,0.15);border-radius:6px;overflow:hidden;">
+              <div style="display:inline-flex;align-items:center;border:1px solid rgba(48,39,34,0.15);border-radius:6px;overflow:hidden;">
                 <button type="button" class="btn-qty-mod" data-variant-id="${line.variant_id}" data-delta="-1" style="border:none;background:none;width:28px;height:32px;cursor:pointer;">−</button>
                 <span style="width:32px;text-align:center;font-size:0.875rem;font-weight:600;">${line.qty}</span>
                 <button type="button" class="btn-qty-mod" data-variant-id="${line.variant_id}" data-delta="1" style="border:none;background:none;width:28px;height:32px;cursor:pointer;">+</button>
               </div>
             </td>
-            <td style="font-weight:700;color:#4A2C1D;text-align:right;">
-              ₹${Math.floor(line.line_subtotal_paise / 100).toLocaleString('en-IN')}
+            <td style="font-size:0.8125rem;font-weight:600;color:#065F46;text-align:right;">
+              ● In Stock
             </td>
           </tr>
         `).join('');
       }
 
       // Update Summary
-      const subEl = document.getElementById('summary-subtotal');
-      const shipEl = document.getElementById('summary-shipping');
-      const totalEl = document.getElementById('summary-total');
-      const progMsg = document.getElementById('progress-message');
-      const progFill = document.getElementById('progress-bar-fill');
+      const totalQty = data.lines.reduce((sum: number, l: any) => sum + (Number(l.qty) || 0), 0);
+      const countEl = document.getElementById('summary-piece-count');
+      if (countEl) countEl.textContent = `${totalQty} ${totalQty === 1 ? 'Piece' : 'Pieces'}`;
 
-      if (subEl) subEl.textContent = `₹${Math.floor(data.subtotal_paise / 100).toLocaleString('en-IN')}`;
-      if (shipEl) shipEl.textContent = data.shipping_paise === 0 ? 'FREE' : `₹${Math.floor(data.shipping_paise / 100).toLocaleString('en-IN')}`;
-      if (totalEl) totalEl.textContent = `₹${Math.floor(data.total_paise / 100).toLocaleString('en-IN')}`;
-
-      // Free shipping progress
-      if (data.shipping_paise === 0) {
-        if (progMsg) progMsg.innerHTML = '🎉 <strong>Complimentary all-India delivery unlocked!</strong>';
-        if (progFill) progFill.style.width = '100%';
-      } else {
-        const remaining = Math.floor(data.amount_for_free_shipping_paise / 100);
-        const percent = Math.min(100, Math.round((data.subtotal_paise / data.free_shipping_threshold_paise) * 100));
-        if (progMsg) progMsg.innerHTML = `Add <strong>₹${remaining.toLocaleString('en-IN')}</strong> more for FREE shipping`;
-        if (progFill) progFill.style.width = `${percent}%`;
+      // Build WhatsApp cart enquiry link
+      const waBtn = document.getElementById('btn-whatsapp-cart') as HTMLAnchorElement | null;
+      if (waBtn) {
+        const itemsText = data.lines.map((l: any, idx: number) => `${idx + 1}. ${l.product_name} (${l.variant_label}) × ${l.qty}`).join('\n');
+        const msg = `Hello Matra Haus, I would like to enquire about and order the following pieces from my cart:\n\n${itemsText}`;
+        waBtn.href = `https://wa.me/919189306600?text=${encodeURIComponent(msg)}`;
       }
 
       attachTableListeners();
@@ -540,19 +525,6 @@ import { site, shipping } from '../config/site';
       });
     });
   }
-
-  // Coupon application
-  const couponBtn = document.getElementById('cart-coupon-btn');
-  const couponInput = document.getElementById('cart-coupon-input') as HTMLInputElement | null;
-  const couponFeedback = document.getElementById('coupon-feedback');
-
-  couponBtn?.addEventListener('click', () => {
-    const val = couponInput?.value.trim().toUpperCase();
-    if (!val) return;
-    appliedCoupon = val;
-    if (couponFeedback) couponFeedback.innerHTML = `<span style="color:#2F6B4F;">Verifying promo code ${val}...</span>`;
-    loadCart();
-  });
 
   loadCart();
 </script>

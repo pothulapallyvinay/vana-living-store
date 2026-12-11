@@ -1,0 +1,528 @@
+---
+// src/pages/custom-designs.astro
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+
+const whatsappUrl = `https://wa.me/${site.whatsapp}?text=Hello%20${encodeURIComponent(site.name)}%2C%20I%20would%20like%20to%20discuss%20a%20Custom%20Design%20project`;
+---
+
+<Base
+  title={`Custom Designs & Bespoke Art — ${site.name}`}
+  description="Commission handcrafted custom multilayer 3D wood art, acrylic LED decor, and bespoke wall clocks designed to your exact architectural space."
+>
+  <div class="site-container custom-designs-container">
+    <div class="hero-section">
+      <span class="hero-badge">MATRA HAUS STUDIO COMMISSIONS</span>
+      <h1 class="hero-title">Custom Designs & Bespoke Architectural Decor</h1>
+      <p class="hero-lead">
+        Crafted Details. Elevated Spaces. Whether you need custom wall art dimensions, bespoke corporate motifs, multilayer wooden portraits, or architectural acrylic LED lighting, our Patna studio brings your vision to life.
+      </p>
+      <div class="hero-actions">
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="btn-whatsapp-hero">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+          <span>Chat with Studio Master on WhatsApp</span>
+        </a>
+        <a href="#custom-form" class="btn-secondary-hero">
+          <span>Submit Custom Request</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Capabilities Grid -->
+    <div class="capabilities-grid">
+      <div class="capability-card">
+        <div class="cap-icon">🪵</div>
+        <h3>Multilayer 3D Wood Art</h3>
+        <p>From 4 to 12 layered calibrated Baltic birch mandalas, nature scenes, and abstract relief installations. Tailored wood stain finishes from light maple to dark walnut.</p>
+        <span class="cap-tag">Custom Sizes up to 6 Feet</span>
+      </div>
+
+      <div class="capability-card">
+        <div class="cap-icon">💡</div>
+        <h3>Acrylic LED Decor</h3>
+        <p>Precision laser-etched cast acrylic coupled with custom brass frames and warm 3000K ambient LED backlighting channels for stunning evening ambience.</p>
+        <span class="cap-tag">Architectural Lighting</span>
+      </div>
+
+      <div class="capability-card">
+        <div class="cap-icon">🕰️</div>
+        <h3>Wall Art Clocks</h3>
+        <p>Statement timepieces featuring silent quartz movements, multi-level wooden relief geometric dials, and minimalist brushed brass hands.</p>
+        <span class="cap-tag">Art & Utility Combined</span>
+      </div>
+
+      <div class="capability-card">
+        <div class="cap-icon">🏛️</div>
+        <h3>Interior Architect Collaborations</h3>
+        <p>We collaborate with interior designers and architects for luxury residential villas, hotel lobbies, boutique offices, and private worship sanctums.</p>
+        <span class="cap-tag">Bespoke Scaled Layouts</span>
+      </div>
+    </div>
+
+    <!-- How It Works Flow -->
+    <div class="process-section">
+      <h2 class="section-title">The Bespoke Commission Journey</h2>
+      <div class="process-steps">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <h4>Consultation & Sizing</h4>
+          <p>Share your wall dimensions, photos of your space, preferred theme, or initial sketch with our design team.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <h4>3D CAD Concept Preview</h4>
+          <p>Our studio creates precision multi-layer vector renders and color visualizations for your approval before crafting.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <h4>Precision Crafting & Assembly</h4>
+          <p>Each tier is CNC laser-machined, hand-sanded, stained, laminated, and tested in our Patna workshop.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">04</span>
+          <h4>Crated Delivery Across India</h4>
+          <p>Shipped in heavy-duty wooden crates with all flush-mounting hardware included for seamless wall installation.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Request Form & Direct WhatsApp Block -->
+    <div class="custom-form-wrap" id="custom-form">
+      <div class="form-container">
+        <div class="form-intro">
+          <h2>Start Your Custom Project</h2>
+          <p>Fill out the form below or message our workshop directly on WhatsApp. We typically reply within 2 to 4 business hours.</p>
+          
+          <div class="direct-contact-box">
+            <div class="direct-line">
+              <span class="d-icon">📞</span>
+              <div>
+                <strong>Direct Studio Phone:</strong>
+                <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
+              </div>
+            </div>
+            <div class="direct-line">
+              <span class="d-icon">💬</span>
+              <div>
+                <strong>Direct WhatsApp:</strong>
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">Click to Chat (+91 {site.whatsapp})</a>
+              </div>
+            </div>
+            <div class="direct-line">
+              <span class="d-icon">✉️</span>
+              <div>
+                <strong>Design Email:</strong>
+                <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
+              </div>
+            </div>
+            <div class="direct-line">
+              <span class="d-icon">📍</span>
+              <div>
+                <strong>Studio Workshop:</strong>
+                <span>{site.address}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form class="custom-project-form" onsubmit="handleCustomSubmit(event)">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cust-name">Full Name *</label>
+              <input type="text" id="cust-name" required placeholder="e.g. Ananya Sharma" />
+            </div>
+            <div class="form-field">
+              <label for="cust-phone">WhatsApp Number *</label>
+              <input type="tel" id="cust-phone" required placeholder="9189306600" maxlength="10" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cust-email">Email Address *</label>
+              <input type="email" id="cust-email" required placeholder="ananya@example.com" />
+            </div>
+            <div class="form-field">
+              <label for="cust-type">Category of Customization *</label>
+              <select id="cust-type" required>
+                <option value="Multilayer 3D Wood Art">Multilayer 3D Wood Art</option>
+                <option value="Acrylic LED Decor">Acrylic LED Decor</option>
+                <option value="Wall Art Clock">Wall Art Clock</option>
+                <option value="Architectural Large Installation">Architectural Large Installation</option>
+                <option value="Other Bespoke Requirement">Other Bespoke Requirement</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="cust-dims">Approximate Wall Space / Dimensions</label>
+            <input type="text" id="cust-dims" placeholder="e.g. 48 inches wide × 36 inches height, Living room accent wall" />
+          </div>
+
+          <div class="form-field">
+            <label for="cust-desc">Project Details & Ideas *</label>
+            <textarea id="cust-desc" rows="4" required placeholder="Tell us about your room aesthetics, color themes, backlighting preferences, or design inspiration..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit-custom">
+            <span>Send Enquiry to Matra Haus Studio</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+          <div id="custom-success-msg" class="custom-success-alert" style="display:none;"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .custom-designs-container {
+    padding-top: 3rem;
+    padding-bottom: 6rem;
+  }
+
+  .hero-section {
+    text-align: center;
+    max-width: 860px;
+    margin: 0 auto 4rem;
+  }
+
+  .hero-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent, #B58B61);
+    background: rgba(181, 139, 97, 0.12);
+    padding: 0.35rem 0.85rem;
+    border-radius: 9999px;
+    display: inline-block;
+    margin-bottom: 1rem;
+  }
+
+  .hero-title {
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    color: var(--primary, #54252E);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-lead {
+    font-size: 1.1rem;
+    color: var(--ink-2, #5C4D44);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-whatsapp-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #25D366;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.85rem 1.75rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .btn-whatsapp-hero:hover {
+    background: #1EBE5D;
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary-hero {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-2, #EDE5D8);
+    color: var(--ink, #302722);
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.85rem 1.75rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .btn-secondary-hero:hover {
+    background: rgba(48,39,34,0.12);
+  }
+
+  .capabilities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 5rem;
+  }
+
+  .capability-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border, rgba(48,39,34,0.12));
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .capability-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(48,39,34,0.08);
+  }
+
+  .cap-icon {
+    font-size: 2.2rem;
+  }
+
+  .capability-card h3 {
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: 1.35rem;
+    color: var(--primary, #54252E);
+  }
+
+  .capability-card p {
+    font-size: 0.9rem;
+    color: var(--ink-2, #5C4D44);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .cap-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent, #B58B61);
+    background: rgba(181, 139, 97, 0.1);
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    align-self: flex-start;
+  }
+
+  .process-section {
+    background: var(--surface-2, #EDE5D8);
+    border-radius: 16px;
+    padding: 3.5rem 2rem;
+    margin-bottom: 5rem;
+  }
+
+  .section-title {
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: 2rem;
+    text-align: center;
+    color: var(--primary, #54252E);
+    margin-bottom: 2.5rem;
+  }
+
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+  }
+
+  .step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .step-num {
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: 2rem;
+    color: var(--accent, #B58B61);
+    line-height: 1;
+  }
+
+  .step-card h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink, #302722);
+  }
+
+  .step-card p {
+    font-size: 0.875rem;
+    color: var(--ink-2, #5C4D44);
+    line-height: 1.5;
+  }
+
+  .custom-form-wrap {
+    background: #FFFFFF;
+    border: 1px solid var(--border, rgba(48,39,34,0.12));
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    box-shadow: 0 8px 32px rgba(48,39,34,0.06);
+  }
+
+  .form-container {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 3.5rem;
+  }
+
+  .form-intro h2 {
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: 2rem;
+    color: var(--primary, #54252E);
+    margin-bottom: 0.75rem;
+  }
+
+  .form-intro p {
+    font-size: 0.95rem;
+    color: var(--ink-2, #5C4D44);
+    line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+
+  .direct-contact-box {
+    background: var(--bg, #F5F0E8);
+    border-radius: 10px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .direct-line {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 0.875rem;
+  }
+
+  .direct-line strong {
+    display: block;
+    color: var(--ink, #302722);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .direct-line a {
+    color: var(--accent, #B58B61);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .direct-line a:hover {
+    text-decoration: underline;
+  }
+
+  .custom-project-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .form-field label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink, #302722);
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    border: 1px solid var(--border, rgba(48,39,34,0.15));
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--ink, #302722);
+    background: #FFFFFF;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    outline: none;
+    border-color: var(--accent, #B58B61);
+    box-shadow: 0 0 0 3px rgba(181, 139, 97, 0.15);
+  }
+
+  .btn-submit-custom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--primary, #54252E);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 0.95rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  .btn-submit-custom:hover {
+    background: #6B303B;
+  }
+
+  .custom-success-alert {
+    background: #E8F5EE;
+    border: 1px solid #2F6B4F;
+    color: #1A4D33;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .form-container {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  function handleCustomSubmit(e) {
+    e.preventDefault();
+    const name = document.getElementById('cust-name').value;
+    const phone = document.getElementById('cust-phone').value;
+    const type = document.getElementById('cust-type').value;
+    const dims = document.getElementById('cust-dims').value;
+    const desc = document.getElementById('cust-desc').value;
+
+    const msg = `Hi Matra Haus Studio, I would like to submit a Custom Design request:\n- Name: ${name}\n- WhatsApp: ${phone}\n- Category: ${type}\n- Wall Dimensions: ${dims}\n- Notes: ${desc}`;
+    const url = `https://wa.me/919189306600?text=${encodeURIComponent(msg)}`;
+
+    const successEl = document.getElementById('custom-success-msg');
+    if (successEl) {
+      successEl.innerHTML = `<strong>Thank you, ${name}!</strong> Opening WhatsApp to connect you directly with our Matra Haus master designer in Patna...`;
+      successEl.style.display = 'block';
+    }
+
+    setTimeout(() => {
+      window.open(url, '_blank');
+    }, 800);
+  }
+</script>
+

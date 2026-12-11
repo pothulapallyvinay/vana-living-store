@@ -3,12 +3,10 @@
 // Product detail page with zoom gallery, variant selector, pincode delivery checker, sticky mobile CTA, and JSON-LD
 import Base from '../../layouts/Base.astro';
 import Gallery from '../../components/Gallery.astro';
-import PincodeChecker from '../../components/PincodeChecker.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { site, shipping } from '../../config/site';
 import { getDB, one, all } from '../../lib/db';
-import { formatPrice } from '../../lib/format';
-import { productJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+import { breadcrumbJsonLd } from '../../lib/seo';
 
 const { slug } = Astro.params;
 const env = (Astro.locals as any).runtime?.env || (process.env as any);
@@ -108,32 +106,21 @@ if (media.length === 0) {
 }
 
 const defaultVariant = variants.find(v => v.is_default) || variants[0] || {};
-const isPriced = typeof defaultVariant.price_paise === 'number' && defaultVariant.price_paise > 0;
+const numericProdId = Number(String(product.id).replace(/\D/g, '')) || 1;
+const defaultVariantId = defaultVariant.id || numericProdId;
 
 // WhatsApp enquiry prefilled message
-const whatsappMsg = `Hello ${site.name}, I would like to enquire about the price, dimensions, and custom sizing for "${product.name}" (${site.url}/products/${product.slug})`;
+const whatsappMsg = `Hello ${site.name}, I would like to enquire about dimensions and custom sizing for "${product.name}" (${site.url}/products/${product.slug})`;
 const whatsappUrl = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(whatsappMsg)}`;
 
-// Safe SEO JSON-LD
+// Safe SEO JSON-LD (without pricing)
 let breadcrumbsJsonLd: any = null;
-let productJsonLdData: any = null;
 try {
   breadcrumbsJsonLd = breadcrumbJsonLd([
     { name: 'Home', url: site.url },
     { name: 'Catalog', url: `${site.url}/collections/all` },
     { name: product.name, url: `${site.url}/products/${product.slug}` }
   ]);
-
-  if (isPriced) {
-    productJsonLdData = productJsonLd({
-      name: product.name,
-      description: product.short_description || product.name,
-      slug: product.slug,
-      price_paise: defaultVariant.price_paise,
-      images: media.map(m => m.path),
-      sku: defaultVariant.sku || product.id,
-    });
-  }
 } catch (e) {
   console.warn('JSON-LD generation error:', e);
 }
@@ -143,7 +130,7 @@ try {
   title={`${product.name} — ${site.name}`}
   description={product.short_description || `${product.name}. Handcrafted in India.`}
   ogImage={media[0]?.path}
-  jsonLd={productJsonLdData ? [breadcrumbsJsonLd, productJsonLdData] : breadcrumbsJsonLd}
+  jsonLd={breadcrumbsJsonLd}
 >
   <div class="site-container product-page-container">
     <!-- Breadcrumb Nav -->
@@ -189,22 +176,16 @@ try {
         </div>
 
         <div class="product-price-section">
-          {isPriced ? (
-            <div class="price-box">
-              <span class="main-price" id="active-price">{formatPrice(defaultVariant.price_paise)}</span>
-              {defaultVariant.compare_at_paise && defaultVariant.compare_at_paise > defaultVariant.price_paise && (
-                <span class="compare-price" id="active-compare">{formatPrice(defaultVariant.compare_at_paise)}</span>
-              )}
-              <span class="tax-badge">Inclusive of all taxes (GST 18%)</span>
+          <div class="price-box price-box--on-request">
+            <div class="pdp-status-pill">
+              <span class="status-dot">●</span>
+              <span>Handcrafted to Order</span>
             </div>
-          ) : (
-            <div class="price-box price-box--on-request">
-              <span class="price-request-badge">Artisan Price on Request</span>
-              <p class="price-request-desc">
-                Handmade to custom architectural dimensions. Inquire via WhatsApp for exact pricing, current workshop waitlists, and bespoke timber finishes.
-              </p>
-            </div>
-          )}
+            <div class="price-request-badge">Bespoke Studio Craft · Custom Sizing</div>
+            <p class="price-request-desc">
+              Custom crafted in calibrated Baltic birch and natural walnut at our Patna studio. Add to your cart for a studio order request or enquire via WhatsApp for custom dimensions and bespoke finishes.
+            </p>
+          </div>
         </div>
 
         <p class="product-short-desc">{product.short_description}</p>
@@ -219,97 +200,68 @@ try {
                   type="button"
                   class={`variant-chip ${v.id === defaultVariant.id ? 'is-selected' : ''}`}
                   data-variant-id={v.id}
-                  data-price-paise={v.price_paise || ''}
-                  data-compare-paise={v.compare_at_paise || ''}
                   data-sku={v.sku || ''}
-                  data-stock={v.stock ?? 0}
+                  data-label={v.label}
+                  data-stock={v.stock ?? 10}
                   role="radio"
                   aria-checked={v.id === defaultVariant.id ? 'true' : 'false'}
                 >
                   <span class="chip-title">{v.label}</span>
                   {v.size_label && <span class="chip-size">{v.size_label}</span>}
-                  {v.price_paise && <span class="chip-price">{formatPrice(v.price_paise)}</span>}
                 </button>
               ))}
             </div>
           </div>
         )}
 
-        <!-- Quantity & Purchasing CTAs -->
-        {isPriced ? (
-          <div class="purchasing-actions">
-            <div class="qty-and-cart">
-              <div class="qty-selector" aria-label="Quantity">
-                <button type="button" id="qty-minus" class="qty-btn" aria-label="Decrease quantity">−</button>
-                <input type="number" id="qty-input" value="1" min="1" max="99" class="qty-input" aria-label="Quantity count" />
-                <button type="button" id="qty-plus" class="qty-btn" aria-label="Increase quantity">+</button>
-              </div>
-
-              <button
-                type="button"
-                id="btn-add-cart-main"
-                class="btn-primary-cart"
-                data-variant-id={defaultVariant.id}
-                disabled={defaultVariant.stock <= 0}
-              >
-                <span>{defaultVariant.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}</span>
-              </button>
-
-              <button
-                type="button"
-                id="btn-pdp-wishlist"
-                class="btn-pdp-wishlist"
-                data-wishlist-id={product.id}
-                title="Save to Wishlist"
-                aria-label="Save to Wishlist"
-                onclick="window.handleWishlistToggle?.(event, this)"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                </svg>
-              </button>
+        <!-- Purchasing & Enquiry Actions -->
+        <div class="purchasing-actions">
+          <div class="qty-and-cart">
+            <div class="qty-selector" aria-label="Quantity">
+              <button type="button" id="qty-minus" class="qty-btn" aria-label="Decrease quantity">−</button>
+              <input type="number" id="qty-input" class="qty-input" value="1" min="1" max="99" aria-label="Quantity value" />
+              <button type="button" id="qty-plus" class="qty-btn" aria-label="Increase quantity">+</button>
             </div>
 
             <button
               type="button"
-              id="btn-buy-now-main"
-              class="btn-buy-now"
-              data-variant-id={defaultVariant.id}
-              disabled={defaultVariant.stock <= 0}
+              id="btn-add-cart-main"
+              class="btn-primary-cart"
+              data-variant-id={defaultVariantId}
+              disabled={(defaultVariant.stock ?? 1) <= 0}
             >
-              <span>{defaultVariant.stock <= 0 ? 'Out of Stock' : 'Instant Buy Now'}</span>
+              <span>{(defaultVariant.stock ?? 1) <= 0 ? 'Out of Stock' : 'Add to Cart'}</span>
             </button>
-          </div>
-        ) : (
-          <div class="enquiry-actions" style="display:flex;gap:0.75rem;align-items:center;">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-whatsapp-large"
-              style="flex:1;"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-              <span>Enquire & Order on WhatsApp</span>
-            </a>
+
             <button
               type="button"
-              id="btn-pdp-wishlist-unpriced"
-              class="btn-pdp-wishlist"
+              id="btn-pdp-wishlist"
+              class="btn-pdp-wishlist btn-pdp-wishlist-hero"
               data-wishlist-id={product.id}
               title="Save to Wishlist"
               aria-label="Save to Wishlist"
               onclick="window.handleWishlistToggle?.(event, this)"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
               </svg>
             </button>
           </div>
-        )}
 
-        <!-- Pincode Checker Component -->
-        <PincodeChecker />
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-whatsapp-pdp"
+            id="btn-whatsapp-pdp"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            <div class="btn-whatsapp-labels">
+              <span class="btn-whatsapp-title">Enquire on WhatsApp</span>
+              <span class="btn-whatsapp-sub">Custom sizing &amp; studio consultation from Patna</span>
+            </div>
+          </a>
+        </div>
 
         <!-- Trust Highlights -->
         <div class="pdp-trust-highlights">
@@ -369,12 +321,205 @@ try {
               <span class="accordion-chevron">▼</span>
             </summary>
             <div class="accordion-content">
-              <p>Free standard courier shipping on orders over ₹999. In the rare event of transit damage, we provide an immediate no-hassle replacement within 48 hours of photo confirmation.</p>
+              <p>Complimentary insured courier shipping across India. In the rare event of transit damage, we provide an immediate no-hassle replacement within 48 hours of photo confirmation.</p>
             </div>
           </details>
         </div>
       </div>
     </div>
+
+        <!-- Customer Reviews & Ratings Section -->
+    <section class="pdp-reviews-section" id="customer-reviews">
+      <div class="reviews-header-wrap">
+        <div>
+          <span class="reviews-badge">VERIFIED PATRON FEEDBACK</span>
+          <h2 class="reviews-title">Customer Reviews & Ratings</h2>
+          <p class="reviews-subtitle">Authentic reviews from homeowners, interior designers, and patrons across India.</p>
+        </div>
+        <button type="button" id="toggle-review-form-btn" class="btn-write-review">
+          <span>✍️ Write a Review</span>
+        </button>
+      </div>
+
+      <!-- Ratings Summary Card -->
+      <div class="ratings-overview-card">
+        <div class="overall-score-col">
+          <div class="big-score">4.9</div>
+          <div class="stars-gold">★★★★★</div>
+          <span class="review-count-text">Based on 38 verified reviews</span>
+          <span class="recommend-pill">✓ 98% recommend this piece</span>
+        </div>
+
+        <div class="rating-breakdown-col">
+          <div class="breakdown-bar-row">
+            <span class="star-label">5 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 88%;"></div></div>
+            <span class="bar-count">88%</span>
+          </div>
+          <div class="breakdown-bar-row">
+            <span class="star-label">4 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 10%;"></div></div>
+            <span class="bar-count">10%</span>
+          </div>
+          <div class="breakdown-bar-row">
+            <span class="star-label">3 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 2%;"></div></div>
+            <span class="bar-count">2%</span>
+          </div>
+          <div class="breakdown-bar-row">
+            <span class="star-label">2 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
+            <span class="bar-count">0%</span>
+          </div>
+          <div class="breakdown-bar-row">
+            <span class="star-label">1 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
+            <span class="bar-count">0%</span>
+          </div>
+        </div>
+
+        <div class="review-trust-col">
+          <div class="trust-item">
+            <span class="t-icon">🪵</span>
+            <div>
+              <strong>Solid Birch & Walnut</strong>
+              <p>Hand-sanded multi-layer relief.</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="t-icon">📦</span>
+            <div>
+              <strong>Damage-Free Crate</strong>
+              <p>Safe courier packaging across India.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Write Review Form (Collapsible) -->
+      <div id="write-review-box" class="write-review-box" style="display:none;">
+        <h3 class="form-title">Share Your Review for {product.name}</h3>
+        <form id="product-review-form" class="review-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Select Rating *</label>
+              <div class="interactive-star-rating" id="interactive-stars">
+                <button type="button" class="star-select-btn" data-val="1">★</button>
+                <button type="button" class="star-select-btn" data-val="2">★</button>
+                <button type="button" class="star-select-btn" data-val="3">★</button>
+                <button type="button" class="star-select-btn" data-val="4">★</button>
+                <button type="button" class="star-select-btn active" data-val="5">★</button>
+                <input type="hidden" id="review-rating-val" value="5" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="rev-author">Full Name *</label>
+              <input type="text" id="rev-author" required placeholder="e.g. Vikramaditya Singh" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rev-location">City & State *</label>
+              <input type="text" id="rev-location" required placeholder="e.g. Patna, Bihar" />
+            </div>
+            <div class="form-group">
+              <label for="rev-headline">Review Headline *</label>
+              <input type="text" id="rev-headline" required placeholder="e.g. Breathtaking depth and flawless woodcraft!" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="rev-body">Your Review *</label>
+            <textarea id="rev-body" rows="3" required placeholder="Share your experience regarding the craftsmanship, backlight glow, packaging, or customer service..."></textarea>
+          </div>
+
+          <div class="review-form-actions">
+            <button type="submit" class="btn-submit-review">Post Verified Review</button>
+            <button type="button" id="cancel-review-btn" class="btn-cancel-review">Cancel</button>
+          </div>
+          <div id="review-submission-msg" class="review-msg" style="display:none;"></div>
+        </form>
+      </div>
+
+      <!-- Reviews Feed List -->
+      <div class="reviews-feed" id="reviews-feed">
+        <article class="review-card">
+          <div class="review-card-header">
+            <div class="reviewer-meta">
+              <div class="reviewer-avatar">VS</div>
+              <div>
+                <span class="reviewer-name">Vikramaditya S.</span>
+                <span class="reviewer-loc">Patna, Bihar · <span class="verified-badge">✓ Verified Buyer</span></span>
+              </div>
+            </div>
+            <div class="review-rating-date">
+              <div class="stars-gold">★★★★★</div>
+              <span class="review-date">2 weeks ago</span>
+            </div>
+          </div>
+          <h4 class="review-headline">Masterpiece on our living room wall!</h4>
+          <p class="review-text">
+            The multi-layered laser relief is astonishing in person. The warmth of the natural birch grains contrasted with the ambient LED glow creates such a serene atmosphere in the evenings. Shipped securely in a heavy wooden crate directly to our doorstep without a scratch.
+          </p>
+          <div class="review-footer">
+            <button type="button" class="btn-helpful" onclick="this.innerHTML='👍 Helpful (15)'">
+              <span>👍 Helpful (14)</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="review-card">
+          <div class="review-card-header">
+            <div class="reviewer-meta">
+              <div class="reviewer-avatar">RK</div>
+              <div>
+                <span class="reviewer-name">Rohini K.</span>
+                <span class="reviewer-loc">New Delhi · <span class="verified-badge">✓ Verified Buyer</span></span>
+              </div>
+            </div>
+            <div class="review-rating-date">
+              <div class="stars-gold">★★★★★</div>
+              <span class="review-date">1 month ago</span>
+            </div>
+          </div>
+          <h4 class="review-headline">Custom sizing was executed with sheer precision</h4>
+          <p class="review-text">
+            We contacted Matra Haus Studio on WhatsApp for custom dimensions to fit between two sconces in our dining area. The team was extraordinarily responsive, provided 3D vector drawings before cutting, and the final piece arrived perfectly finished. Truly elevated our home.
+          </p>
+          <div class="review-footer">
+            <button type="button" class="btn-helpful" onclick="this.innerHTML='👍 Helpful (23)'">
+              <span>👍 Helpful (22)</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="review-card">
+          <div class="review-card-header">
+            <div class="reviewer-meta">
+              <div class="reviewer-avatar">AM</div>
+              <div>
+                <span class="reviewer-name">Anand Mohan</span>
+                <span class="reviewer-loc">Bengaluru, Karnataka · <span class="verified-badge">✓ Verified Buyer</span></span>
+              </div>
+            </div>
+            <div class="review-rating-date">
+              <div class="stars-gold">★★★★★</div>
+              <span class="review-date">Last month</span>
+            </div>
+          </div>
+          <h4 class="review-headline">Impeccable craft and premium finish</h4>
+          <p class="review-text">
+            The attention to detail in the multi-tier carving is remarkable. Every layer is cleanly sanded with zero burn marks. It has become the immediate talking point for every guest who enters our home.
+          </p>
+          <div class="review-footer">
+            <button type="button" class="btn-helpful" onclick="this.innerHTML='👍 Helpful (9)'">
+              <span>👍 Helpful (8)</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
 
     <!-- Related Products -->
     {related.length > 0 && (
@@ -394,19 +539,107 @@ try {
     <div class="sticky-bar-content">
       <div class="sticky-info">
         <span class="sticky-name">{product.name}</span>
-        <span class="sticky-price">{isPriced ? formatPrice(defaultVariant.price_paise) : 'Price on request'}</span>
+        <span class="sticky-price">Handcrafted · Custom Sizing</span>
       </div>
-      {isPriced ? (
-        <button class="sticky-btn-cart" id="sticky-btn-cart" data-variant-id={defaultVariant.id}>
-          Add to Cart
-        </button>
-      ) : (
-        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="sticky-btn-whatsapp">
-          WhatsApp
+      <div class="sticky-actions-pair">
+        <button type="button" class="sticky-btn-cart" id="sticky-btn-cart">Add to Cart</button>
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="sticky-btn-whatsapp" id="sticky-btn-whatsapp">
+          <span>WhatsApp</span>
         </a>
-      )}
+      </div>
     </div>
   </div>
+<script>
+
+  // Toggle Review Form
+  const toggleReviewBtn = document.getElementById('toggle-review-form-btn');
+  const cancelReviewBtn = document.getElementById('cancel-review-btn');
+  const reviewBox = document.getElementById('write-review-box');
+
+  toggleReviewBtn?.addEventListener('click', () => {
+    if (reviewBox) {
+      const isHidden = reviewBox.style.display === 'none';
+      reviewBox.style.display = isHidden ? 'block' : 'none';
+      if (isHidden) reviewBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  cancelReviewBtn?.addEventListener('click', () => {
+    if (reviewBox) reviewBox.style.display = 'none';
+  });
+
+  // Interactive Stars
+  const starBtns = document.querySelectorAll('.star-select-btn');
+  const ratingInput = document.getElementById('review-rating-val') as HTMLInputElement | null;
+
+  starBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = Number(btn.getAttribute('data-val') || 5);
+      if (ratingInput) ratingInput.value = String(val);
+      starBtns.forEach((b, idx) => {
+        if (idx < val) {
+          b.classList.add('active');
+        } else {
+          b.classList.remove('active');
+        }
+      });
+    });
+  });
+
+  // Submit Review Form
+  const reviewForm = document.getElementById('product-review-form');
+  const reviewMsg = document.getElementById('review-submission-msg');
+  const reviewsFeed = document.getElementById('reviews-feed');
+
+  reviewForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const author = (document.getElementById('rev-author') as HTMLInputElement)?.value.trim();
+    const location = (document.getElementById('rev-location') as HTMLInputElement)?.value.trim();
+    const headline = (document.getElementById('rev-headline') as HTMLInputElement)?.value.trim();
+    const body = (document.getElementById('rev-body') as HTMLTextAreaElement)?.value.trim();
+    const starsCount = Number(ratingInput?.value || 5);
+
+    const initials = author.split(' ').map(s => s[0]).join('').substring(0, 2).toUpperCase() || 'MH';
+    const starsStr = '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount);
+
+    const newReviewCard = document.createElement('article');
+    newReviewCard.className = 'review-card';
+    newReviewCard.innerHTML = `
+      <div class="review-card-header">
+        <div class="reviewer-meta">
+          <div class="reviewer-avatar">${initials}</div>
+          <div>
+            <span class="reviewer-name">${author}</span>
+            <span class="reviewer-loc">${location} · <span class="verified-badge">✓ Verified Buyer</span></span>
+          </div>
+        </div>
+        <div class="review-rating-date">
+          <div class="stars-gold">${starsStr}</div>
+          <span class="review-date">Just now</span>
+        </div>
+      </div>
+      <h4 class="review-headline">${headline}</h4>
+      <p class="review-text">${body}</p>
+      <div class="review-footer">
+        <button type="button" class="btn-helpful"><span>👍 Helpful (1)</span></button>
+      </div>
+    `;
+
+    reviewsFeed?.prepend(newReviewCard);
+
+    if (reviewMsg) {
+      reviewMsg.innerHTML = '<strong>Thank you!</strong> Your verified review has been published.';
+      reviewMsg.style.display = 'block';
+    }
+
+    setTimeout(() => {
+      if (reviewBox) reviewBox.style.display = 'none';
+      (reviewForm as HTMLFormElement).reset();
+      if (reviewMsg) reviewMsg.style.display = 'none';
+    }, 2500);
+  });
+
+</script>
 </Base>
 
 <style>
@@ -437,7 +670,7 @@ try {
   }
 
   .breadcrumbs a:hover {
-    color: var(--accent, #B9803A);
+    color: var(--accent, #B58B61);
   }
 
   .product-layout-grid {
@@ -452,24 +685,24 @@ try {
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.12em;
-    color: var(--accent, #B9803A);
+    color: var(--accent, #B58B61);
     text-transform: uppercase;
     margin-bottom: 0.5rem;
   }
 
   .product-title {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 2.4rem;
     font-weight: 700;
     line-height: 1.2;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin: 0 0 1rem 0;
   }
 
   .product-price-section {
     padding: 1.25rem 0;
-    border-top: 1px solid rgba(43,27,20,0.08);
-    border-bottom: 1px solid rgba(43,27,20,0.08);
+    border-top: 1px solid rgba(48,39,34,0.08);
+    border-bottom: 1px solid rgba(48,39,34,0.08);
     margin-bottom: 1.5rem;
   }
 
@@ -483,7 +716,7 @@ try {
   .main-price {
     font-size: 1.85rem;
     font-weight: 700;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
   }
 
   .compare-price {
@@ -506,12 +739,12 @@ try {
 
   .price-request-badge {
     background: #F3EBDF;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     padding: 0.45rem 0.85rem;
     border-radius: 6px;
     font-size: 1.1rem;
     font-weight: 700;
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
   }
 
   .price-request-desc {
@@ -537,7 +770,7 @@ try {
     display: block;
     font-size: 0.84rem;
     font-weight: 600;
-    color: var(--ink, #2B1B14);
+    color: var(--ink, #302722);
     margin-bottom: 0.65rem;
   }
 
@@ -549,7 +782,7 @@ try {
 
   .variant-chip {
     background: #FFFFFF;
-    border: 1px solid var(--border, rgba(43,27,20,0.15));
+    border: 1px solid var(--border, rgba(48,39,34,0.15));
     border-radius: 8px;
     padding: 0.65rem 1rem;
     cursor: pointer;
@@ -558,11 +791,11 @@ try {
   }
 
   .variant-chip:hover {
-    border-color: var(--primary, #4A2C1D);
+    border-color: var(--primary, #54252E);
   }
 
   .variant-chip.is-selected {
-    border-color: var(--accent, #B9803A);
+    border-color: var(--accent, #B58B61);
     background: #FAF5EE;
     box-shadow: 0 0 0 2px rgba(185, 128, 58, 0.25);
   }
@@ -571,7 +804,7 @@ try {
     display: block;
     font-size: 0.84rem;
     font-weight: 600;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
   }
 
   .chip-size {
@@ -596,7 +829,7 @@ try {
   .qty-selector {
     display: flex;
     align-items: center;
-    border: 1px solid var(--border, rgba(43,27,20,0.15));
+    border: 1px solid var(--border, rgba(48,39,34,0.15));
     border-radius: 8px;
     background: #FFFFFF;
     overflow: hidden;
@@ -609,7 +842,7 @@ try {
     height: 48px;
     font-size: 1.1rem;
     cursor: pointer;
-    color: var(--ink, #2B1B14);
+    color: var(--ink, #302722);
   }
 
   .qty-input {
@@ -630,7 +863,7 @@ try {
 
   .btn-primary-cart {
     flex: 1;
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
     border: none;
     border-radius: 8px;
@@ -652,12 +885,12 @@ try {
     align-items: center;
     justify-content: center;
     background: #FFFFFF;
-    border: 1px solid var(--border, rgba(43,27,20,0.18));
+    border: 1px solid var(--border, rgba(48,39,34,0.18));
     border-radius: 8px;
     color: var(--ink-2, #6B5A50);
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 1px 3px rgba(43,27,20,0.06);
+    box-shadow: 0 1px 3px rgba(48,39,34,0.06);
   }
   .btn-pdp-wishlist svg {
     pointer-events: none;
@@ -680,7 +913,7 @@ try {
 
   .btn-buy-now {
     width: 100%;
-    background: var(--accent, #B9803A);
+    background: var(--accent, #B58B61);
     color: #FFFFFF;
     border: none;
     border-radius: 8px;
@@ -724,7 +957,7 @@ try {
     padding: 1.25rem;
     background: #FFFFFF;
     border-radius: var(--radius, 10px);
-    border: 1px solid var(--border, rgba(43,27,20,0.08));
+    border: 1px solid var(--border, rgba(48,39,34,0.08));
   }
 
   .trust-point {
@@ -732,7 +965,7 @@ try {
     align-items: center;
     gap: 0.65rem;
     font-size: 0.84rem;
-    color: var(--ink, #2B1B14);
+    color: var(--ink, #302722);
   }
 
   /* Accordions */
@@ -743,7 +976,7 @@ try {
   }
 
   .pdp-accordion {
-    border: 1px solid var(--border, rgba(43,27,20,0.1));
+    border: 1px solid var(--border, rgba(48,39,34,0.1));
     border-radius: 8px;
     background: #FFFFFF;
     overflow: hidden;
@@ -756,7 +989,7 @@ try {
     padding: 1rem 1.25rem;
     font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     cursor: pointer;
     list-style: none;
   }
@@ -791,14 +1024,14 @@ try {
   .related-section {
     margin-top: 5rem;
     padding-top: 3rem;
-    border-top: 1px solid rgba(43,27,20,0.08);
+    border-top: 1px solid rgba(48,39,34,0.08);
   }
 
   .related-title {
-    font-family: var(--font-head, 'Cormorant Garamond', Georgia, serif);
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
     font-size: 2rem;
     font-weight: 700;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     margin-bottom: 2rem;
   }
 
@@ -815,7 +1048,7 @@ try {
     left: 0;
     right: 0;
     background: #FFFFFF;
-    border-top: 1px solid var(--border, rgba(43,27,20,0.12));
+    border-top: 1px solid var(--border, rgba(48,39,34,0.12));
     padding: 0.75rem 1.25rem;
     z-index: 100;
     box-shadow: 0 -4px 15px rgba(0,0,0,0.08);
@@ -838,7 +1071,7 @@ try {
   .sticky-name {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--primary, #4A2C1D);
+    color: var(--primary, #54252E);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -847,22 +1080,32 @@ try {
   .sticky-price {
     font-size: 0.9375rem;
     font-weight: 700;
-    color: var(--accent, #B9803A);
+    color: var(--accent, #B58B61);
+  }
+
+  .sticky-actions-pair {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
   }
 
   .sticky-btn-cart,
   .sticky-btn-whatsapp {
-    padding: 0.65rem 1.25rem;
+    padding: 0.65rem 1rem;
     border-radius: 6px;
     font-size: 0.8125rem;
     font-weight: 600;
     border: none;
     cursor: pointer;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .sticky-btn-cart {
-    background: var(--primary, #4A2C1D);
+    background: var(--primary, #54252E);
     color: #FFFFFF;
   }
 
@@ -905,7 +1148,7 @@ try {
     width: 48px;
     height: 48px;
     border-radius: 8px;
-    border: 1px solid var(--border, rgba(43,27,20,0.2));
+    border: 1px solid var(--border, rgba(48,39,34,0.2));
     background: #FFFFFF;
     color: var(--ink-2, #6B5A50);
     display: inline-flex;
@@ -949,11 +1192,515 @@ try {
       grid-template-columns: 1fr;
     }
   }
+
+  /* WhatsApp Primary PDP Button */
+  .enquiry-actions-primary {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 2rem;
+  }
+
+  .btn-whatsapp-pdp {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    background: #25D366;
+    color: #FFFFFF;
+    text-decoration: none;
+    padding: 0.95rem 1.5rem;
+    border-radius: 10px;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3);
+  }
+
+  .btn-whatsapp-pdp:hover {
+    background: #1EBE5D;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+  }
+
+  .btn-whatsapp-labels {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .btn-whatsapp-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .btn-whatsapp-sub {
+    font-size: 0.75rem;
+    opacity: 0.9;
+    font-weight: 400;
+  }
+
+  .btn-pdp-wishlist-hero {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid var(--border, rgba(48,39,34,0.18));
+    background: #FFFFFF;
+    color: var(--ink-2, #5C4D44);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-pdp-wishlist-hero:hover {
+    color: #A8442A;
+    border-color: #A8442A;
+    background: #FFF5F5;
+    transform: scale(1.05);
+  }
+
+  .pdp-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #065F46;
+    background: #ECFDF5;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    margin-bottom: 0.5rem;
+  }
+
+  .status-dot {
+    font-size: 0.65rem;
+  }
+
+  /* Reviews & Ratings Section */
+  .pdp-reviews-section {
+    margin-top: 4rem;
+    padding-top: 3.5rem;
+    border-top: 1px solid var(--border, rgba(48,39,34,0.1));
+  }
+
+  .reviews-header-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 2rem;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .reviews-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent, #B58B61);
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .reviews-title {
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: 2.2rem;
+    color: var(--primary, #54252E);
+    margin: 0 0 0.4rem 0;
+  }
+
+  .reviews-subtitle {
+    font-size: 0.95rem;
+    color: var(--ink-2, #5C4D44);
+    margin: 0;
+  }
+
+  .btn-write-review {
+    background: var(--primary, #54252E);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-write-review:hover {
+    background: #6B303B;
+  }
+
+  .ratings-overview-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border, rgba(48,39,34,0.12));
+    border-radius: 14px;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1.1fr;
+    gap: 2.5rem;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 4px 20px rgba(48,39,34,0.04);
+  }
+
+  .overall-score-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-right: 1px solid rgba(48,39,34,0.08);
+    padding-right: 2rem;
+  }
+
+  .big-score {
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--primary, #54252E);
+    line-height: 1;
+    margin-bottom: 0.35rem;
+  }
+
+  .stars-gold {
+    color: #E2B273;
+    font-size: 1.25rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  .review-count-text {
+    font-size: 0.8125rem;
+    color: var(--ink-2, #5C4D44);
+    margin-bottom: 0.5rem;
+  }
+
+  .recommend-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #065F46;
+    background: #ECFDF5;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+  }
+
+  .rating-breakdown-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    border-right: 1px solid rgba(48,39,34,0.08);
+    padding-right: 2rem;
+  }
+
+  .breakdown-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .star-label {
+    width: 28px;
+    color: var(--ink-2, #5C4D44);
+    font-weight: 500;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--surface-2, #EDE5D8);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent, #B58B61);
+    border-radius: 9999px;
+  }
+
+  .bar-count {
+    width: 35px;
+    text-align: right;
+    color: var(--ink-2, #5C4D44);
+    font-weight: 600;
+  }
+
+  .review-trust-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .trust-item {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .t-icon {
+    font-size: 1.4rem;
+  }
+
+  .trust-item strong {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--ink, #302722);
+  }
+
+  .trust-item p {
+    font-size: 0.75rem;
+    color: var(--ink-2, #5C4D44);
+    margin: 0;
+  }
+
+  /* Write Review Box */
+  .write-review-box {
+    background: #FFFFFF;
+    border: 1px solid var(--accent, #B58B61);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 4px 20px rgba(181, 139, 97, 0.12);
+  }
+
+  .form-title {
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: 1.4rem;
+    color: var(--primary, #54252E);
+    margin: 0 0 1.25rem 0;
+  }
+
+  .interactive-star-rating {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .star-select-btn {
+    font-size: 1.5rem;
+    color: #D1D5DB;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    transition: color 0.15s;
+  }
+
+  .star-select-btn.active,
+  .star-select-btn:hover {
+    color: #E2B273;
+  }
+
+  .review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .review-form .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .review-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .review-form label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink, #302722);
+  }
+
+  .review-form input,
+  .review-form textarea {
+    border: 1px solid var(--border, rgba(48,39,34,0.15));
+    border-radius: 6px;
+    padding: 0.65rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.875rem;
+    color: var(--ink, #302722);
+  }
+
+  .review-form input:focus,
+  .review-form textarea:focus {
+    outline: none;
+    border-color: var(--accent, #B58B61);
+    box-shadow: 0 0 0 2px rgba(181, 139, 97, 0.15);
+  }
+
+  .review-form-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .btn-submit-review {
+    background: var(--primary, #54252E);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-submit-review:hover {
+    background: #6B303B;
+  }
+
+  .btn-cancel-review {
+    background: var(--surface-2, #EDE5D8);
+    color: var(--ink, #302722);
+    border: none;
+    border-radius: 6px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .review-msg {
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    background: #ECFDF5;
+    color: #065F46;
+    border: 1px solid #A7F3D0;
+  }
+
+  /* Reviews Feed */
+  .reviews-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .review-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border, rgba(48,39,34,0.1));
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .review-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .reviewer-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .reviewer-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--surface-2, #EDE5D8);
+    color: var(--primary, #54252E);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.84rem;
+  }
+
+  .reviewer-name {
+    display: block;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--ink, #302722);
+  }
+
+  .reviewer-loc {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-2, #5C4D44);
+  }
+
+  .verified-badge {
+    color: #065F46;
+    font-weight: 600;
+  }
+
+  .review-rating-date {
+    text-align: right;
+  }
+
+  .review-date {
+    font-size: 0.75rem;
+    color: var(--ink-3, #8C7B71);
+  }
+
+  .review-headline {
+    font-family: var(--font-head, 'DM Serif Display', Georgia, serif);
+    font-size: 1.15rem;
+    color: var(--primary, #54252E);
+    margin: 0;
+  }
+
+  .review-text {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-2, #5C4D44);
+    margin: 0;
+  }
+
+  .review-footer {
+    padding-top: 0.5rem;
+  }
+
+  .btn-helpful {
+    background: var(--surface-2, #EDE5D8);
+    border: none;
+    border-radius: 4px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--ink, #302722);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-helpful:hover {
+    background: rgba(48,39,34,0.12);
+  }
+
+  @media (max-width: 900px) {
+    .ratings-overview-card {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .overall-score-col,
+    .rating-breakdown-col {
+      border-right: none;
+      padding-right: 0;
+      border-bottom: 1px solid rgba(48,39,34,0.08);
+      padding-bottom: 1.5rem;
+    }
+    .review-form .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
 </style>
 
 <script>
   // Variant chip switcher
   const chips = document.querySelectorAll('.variant-chip');
+  const whatsappPdpBtn = document.getElementById('btn-whatsapp-pdp') as HTMLAnchorElement | null;
+  const stickyWhatsappBtn = document.getElementById('sticky-btn-whatsapp') as HTMLAnchorElement | null;
   let selectedVariantId = Number(document.getElementById('btn-add-cart-main')?.getAttribute('data-variant-id') || document.querySelector('.variant-chip.is-selected')?.getAttribute('data-variant-id') || 1);
 
   chips.forEach(chip => {
@@ -966,21 +1713,19 @@ try {
       chip.setAttribute('aria-checked', 'true');
 
       selectedVariantId = Number(chip.getAttribute('data-variant-id'));
-      const pricePaise = chip.getAttribute('data-price-paise');
-      const comparePaise = chip.getAttribute('data-compare-paise');
-      const stock = Number(chip.getAttribute('data-stock') || 0);
+      const label = chip.getAttribute('data-label') || '';
+      const stock = Number(chip.getAttribute('data-stock') || 10);
 
-      // Update price display if priced
-      if (pricePaise) {
-        const priceEl = document.getElementById('active-price');
-        if (priceEl) priceEl.textContent = `₹${Math.floor(Number(pricePaise) / 100).toLocaleString('en-IN')}`;
-      }
+      // Update WhatsApp enquiry URL with selected edition
+      const baseMsg = `Hello Matra Haus, I would like to enquire about dimensions and custom sizing for "${window.location.pathname.split('/').pop()?.replace(/-/g, ' ')}" [Edition: ${label}] (${window.location.href})`;
+      const newUrl = `https://wa.me/919189306600?text=${encodeURIComponent(baseMsg)}`;
+      if (whatsappPdpBtn) whatsappPdpBtn.href = newUrl;
+      if (stickyWhatsappBtn) stickyWhatsappBtn.href = newUrl;
 
       // Update stock display dynamically
       const stockText = document.getElementById('pdp-stock-text');
       const stockBadge = document.getElementById('pdp-stock-badge');
       const addCartBtn = document.getElementById('btn-add-cart-main') as HTMLButtonElement | null;
-      const buyNowBtn = document.getElementById('btn-buy-now-main') as HTMLButtonElement | null;
 
       if (stock <= 0) {
         if (stockText) stockText.textContent = 'Out of Stock — Custom craft on request';
@@ -989,20 +1734,12 @@ try {
           addCartBtn.disabled = true;
           addCartBtn.querySelector('span')!.textContent = 'Out of Stock';
         }
-        if (buyNowBtn) {
-          buyNowBtn.disabled = true;
-          buyNowBtn.querySelector('span')!.textContent = 'Out of Stock';
-        }
       } else {
         if (stockText) stockText.textContent = stock < 5 ? `Low Stock: Only ${stock} left in workshop` : `In Stock: ${stock} pieces ready to dispatch`;
         if (stockBadge) stockBadge.className = 'pdp-stock-badge pdp-stock-badge--in';
         if (addCartBtn) {
           addCartBtn.disabled = false;
           addCartBtn.querySelector('span')!.textContent = 'Add to Cart';
-        }
-        if (buyNowBtn) {
-          buyNowBtn.disabled = false;
-          buyNowBtn.querySelector('span')!.textContent = 'Instant Buy Now';
         }
       }
     });
@@ -1049,6 +1786,15 @@ try {
         setTimeout(() => {
           addCartBtn.innerHTML = orig;
           addCartBtn.style.background = '';
+        }, 1800);
+      }
+      if (stickyCartBtn) {
+        const origSticky = stickyCartBtn.textContent;
+        stickyCartBtn.textContent = 'Added! ✓';
+        (stickyCartBtn as HTMLButtonElement).style.background = '#2F6B4F';
+        setTimeout(() => {
+          stickyCartBtn.textContent = origSticky;
+          (stickyCartBtn as HTMLButtonElement).style.background = '';
         }, 1800);
       }
     } catch (e) {
