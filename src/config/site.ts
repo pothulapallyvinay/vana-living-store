@@ -75,6 +75,6 @@ export const trustStrip = [
 export const seo = {
   defaultTitle: 'Matra Haus — Handcrafted 3D Wooden Wall Art, Lamps & Clocks',
   defaultDescription:
-    'Matra Haus Studio — Shop premium handcrafted 3D multi-layered wooden wall art, custom designs, acrylic LED decor, and wall art clocks. Made in India. Free shipping above ₹999.',
+    'Matra Haus Studio — Handcrafted 3D multi-layered wooden wall art, custom designs, acrylic LED decor, and wall art clocks. Made in India with insured pan-India delivery.',
   twitterHandle: '@matrahaus',
 };
